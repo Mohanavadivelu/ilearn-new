@@ -1,0 +1,143 @@
+/* ==========================================================================
+   Isometric SVG Library — Design Tokens (Light / Paper & Dark themes)
+   ========================================================================== */
+
+:root,
+[data-theme="light"] {
+  --iso-bg: #faf5eb;
+  --iso-surface: #fffdf8;
+  --iso-surface-2: #f2ead9;
+  --iso-grid: #e6dcc6;
+  --iso-ink: #1f1d1a;
+  --iso-ink-soft: #4e4940;
+  --iso-muted: #938b7d;
+  --iso-shadow: rgba(31, 29, 26, 0.22);
+  --iso-stroke-w: 1.8px;
+
+  /* Semantic accents */
+  --iso-teal: #1d9a86;
+  --iso-teal-light: #4fc4b0;
+  --iso-teal-dark: #146e60;
+
+  --iso-blue: #3b82f6;
+  --iso-blue-light: #93c5fd;
+  --iso-blue-dark: #1d4ed8;
+
+  --iso-amber: #e29b2e;
+  --iso-amber-light: #f7c96e;
+  --iso-amber-dark: #a66a12;
+
+  --iso-red: #d9483b;
+  --iso-red-light: #f28479;
+  --iso-red-dark: #96281e;
+
+  --iso-green: #3fd07a;
+  --iso-green-dark: #1b8c4a;
+
+  --iso-purple: #7c5ce0;
+  --iso-purple-light: #b6a2f5;
+
+  /* Material palettes */
+  --iso-slab-top: #f2ead9;
+  --iso-slab-left: #dfd4bd;
+  --iso-slab-right: #cbbda2;
+
+  --iso-dark-top: #3a4252;
+  --iso-dark-left: #262c38;
+  --iso-dark-right: #1b2029;
+
+  --iso-marble-top: #ece5d5;
+  --iso-marble-left: #dad0bc;
+  --iso-marble-right: #c6b99f;
+
+  --iso-metal-top: #dde3ea;
+  --iso-metal-left: #b9c3cf;
+  --iso-metal-right: #93a0b0;
+
+  --iso-pill-bg: #fffdf8;
+  --iso-pill-shadow: rgba(31, 29, 26, 0.14);
+
+  --iso-font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+
+[data-theme="dark"] {
+  --iso-bg: #131720;
+  --iso-surface: #1b2130;
+  --iso-surface-2: #242c3e;
+  --iso-grid: #252e42;
+  --iso-ink: #efeae0;
+  --iso-ink-soft: #b9b3a6;
+  --iso-muted: #7b8499;
+  --iso-shadow: rgba(0, 0, 0, 0.55);
+  --iso-stroke-w: 1.8px;
+
+  --iso-slab-top: #373f52;
+  --iso-slab-left: #2a3142;
+  --iso-slab-right: #202635;
+
+  --iso-dark-top: #465066;
+  --iso-dark-left: #30384a;
+  --iso-dark-right: #222836;
+
+  --iso-marble-top: #444b5e;
+  --iso-marble-left: #353b4c;
+  --iso-marble-right: #272c3a;
+
+  --iso-metal-top: #566278;
+  --iso-metal-left: #414b5e;
+  --iso-metal-right: #2f3747;
+
+  --iso-pill-bg: #1f2636;
+  --iso-pill-shadow: rgba(0, 0, 0, 0.45);
+}
+
+/* Base SVG stage typography & line rendering */
+.iso-stage {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: var(--iso-bg);
+  font-family: var(--iso-font-mono);
+  user-select: none;
+}
+
+.iso-stage text {
+  font-family: var(--iso-font-mono);
+  fill: var(--iso-ink);
+}
+
+.iso-ink {
+  stroke: var(--iso-ink);
+  stroke-width: var(--iso-stroke-w);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.iso-ink-thin {
+  stroke: var(--iso-ink);
+  stroke-width: 1.25px;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.iso-link {
+  fill: none;
+  stroke: var(--iso-ink);
+  stroke-width: 1.9px;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: stroke 0.35s ease, opacity 0.35s ease;
+}
+
+.iso-link--dashed {
+  stroke-dasharray: 5 4;
+}
+
+.iso-link--accent {
+  stroke: var(--iso-teal);
+}
+
+.iso-link--muted {
+  stroke: var(--iso-muted);
+  opacity: 0.55;
+}

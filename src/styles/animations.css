@@ -1,0 +1,126 @@
+/* ==========================================================================
+   Isometric SVG Library — CSS Micro-Animations & Entity States
+   ========================================================================== */
+
+@keyframes iso-blink {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.25; }
+}
+
+@keyframes iso-radio {
+  0% { opacity: 0; }
+  35% { opacity: 0.95; }
+  100% { opacity: 0; }
+}
+
+@keyframes iso-pulse-ring {
+  0% {
+    opacity: 0.85;
+    transform: scale(0.55);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.75);
+  }
+}
+
+@keyframes iso-float {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-2.5px); }
+}
+
+@keyframes iso-dash-flow {
+  from { stroke-dashoffset: 18; }
+  to { stroke-dashoffset: 0; }
+}
+
+@keyframes iso-fx-pop {
+  0% {
+    opacity: 0.95;
+    transform: scale(0.5);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.65);
+  }
+}
+
+/* Reusable semantic animation hooks inside SVG assets */
+.iso-blink {
+  animation: iso-blink 1.6s steps(2, jump-none) infinite;
+}
+
+.iso-led {
+  animation: iso-blink 1.6s steps(2, jump-none) infinite;
+}
+
+.iso-radio-arc {
+  animation: iso-radio 1.5s ease-out infinite;
+}
+
+.iso-pulse-ring {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: iso-pulse-ring 2s ease-out infinite;
+}
+
+.iso-float {
+  animation: iso-float 2.8s ease-in-out infinite;
+}
+
+.iso-link--animated {
+  stroke-dasharray: 5 4;
+  animation: iso-dash-flow 0.9s linear infinite;
+}
+
+.iso-fx-burst {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: iso-fx-pop 0.55s ease-out forwards;
+}
+
+/* Packet fade transitions */
+.iso-pkt {
+  transition: opacity 0.25s ease;
+}
+
+/* Entity state modifiers */
+.iso-ent {
+  transition: opacity 0.3s ease, filter 0.3s ease;
+}
+
+.iso-ent--muted {
+  opacity: 0.38;
+}
+
+.iso-ent--muted .iso-blink,
+.iso-ent--muted .iso-led,
+.iso-ent--muted .iso-radio-arc,
+.iso-ent--muted .iso-pulse-ring {
+  animation-play-state: paused;
+}
+
+.iso-ent--active {
+  filter: url(#iso-glow);
+}
+
+.iso-ent--error {
+  filter: url(#iso-error-tint);
+}
+
+.iso-ent--error .iso-led {
+  fill: var(--iso-red);
+  animation-duration: 0.65s;
+}
+
+/* Respect reduced motion preferences */
+@media (prefers-reduced-motion: reduce) {
+  .iso-blink,
+  .iso-led,
+  .iso-radio-arc,
+  .iso-pulse-ring,
+  .iso-float,
+  .iso-link--animated {
+    animation: none !important;
+  }
+}
