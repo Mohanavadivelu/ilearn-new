@@ -12,7 +12,7 @@ import {
   type StageConfig,
 } from '../src';
 
-type ScenarioKey = 'morning' | 'tls' | 'mitm' | 'padlock' | 'world' | 'e2e';
+type ScenarioKey = 'morning' | 'tls' | 'mitm' | 'padlock' | 'world' | 'e2e' | 'pqtls' | 'lb';
 
 const SCENARIOS: Record<ScenarioKey, { title: string; config: StageConfig }> = {
   morning: {
@@ -381,6 +381,171 @@ const SCENARIOS: Record<ScenarioKey, { title: string; config: StageConfig }> = {
           dwell: 0.45,
           bounce: false,
           delay: 0.5,
+          scale: 1.05,
+        },
+      ],
+    },
+  },
+  pqtls: {
+    title: 'Post-Quantum TLS',
+    config: {
+      viewBox: '-380 -175 760 355',
+      entities: [
+        {
+          id: 'page',
+          assetId: 'browser-window',
+          pos: [-245, -18],
+          options: { label: 'shop.example' },
+          pill: { text: 'X25519MLKEM768', icon: 'shield', tone: 'violet', offset: [0, 40] },
+        },
+        {
+          id: 'lock',
+          assetId: 'padlock',
+          pos: [-245, 112],
+          options: { variant: 'pq' },
+          pill: { text: 'Two locks, one key', icon: 'lock', offset: [0, 34] },
+        },
+        {
+          id: 'srv',
+          assetId: 'service-block',
+          pos: [22, 68],
+          options: { variant: 'green', label: 'Website', icon: 'globe' },
+        },
+        {
+          id: 'eve',
+          assetId: 'eavesdropper',
+          pos: [85, -72],
+          pill: { text: 'Eve · records', icon: 'headphones', offset: [0, 28] },
+        },
+        {
+          id: 'arch',
+          assetId: 'archive-box',
+          pos: [265, -48],
+          options: { variant: 'full' },
+          pill: { text: 'stays sealed', icon: 'check', tone: 'green', offset: [0, 36] },
+        },
+      ],
+      links: [
+        { id: 'pq-1', from: 'page', to: 'srv', trimStart: 58, trimEnd: 62, style: 'accent' },
+        { id: 'pq-tap', from: 'srv', to: 'eve', trimStart: 42, trimEnd: 34, style: 'dashed' },
+        { id: 'pq-arch', from: 'eve', to: 'arch', trimStart: 32, trimEnd: 46, style: 'dashed' },
+      ],
+      flows: [
+        {
+          route: ['pq-1'],
+          packetAsset: 'packet-pq-sealed',
+          returnAsset: 'packet-pq-sealed',
+          speed: 112,
+          dwell: 0.2,
+          bounce: true,
+          scale: 1.15,
+        },
+        {
+          route: ['pq-tap', 'pq-arch'],
+          packetAsset: 'packet-pq-sealed',
+          speed: 98,
+          dwell: 0.2,
+          bounce: false,
+          delay: 0.55,
+          scale: 1.05,
+        },
+      ],
+    },
+  },
+  lb: {
+    title: 'Load Balancing',
+    config: {
+      viewBox: '-390 -208 780 404',
+      entities: [
+        {
+          id: 'users',
+          assetId: 'user-crowd',
+          pos: [-285, -36],
+          pill: { text: '200,000 users', icon: 'users', offset: [0, 48] },
+        },
+        {
+          id: 'lb2',
+          assetId: 'load-balancer',
+          pos: [-86, -98],
+          options: { variant: 'standby', label: 'Standby\nLB' },
+          pill: { text: 'STANDBY', tone: 'gray', offset: [0, -86] },
+        },
+        {
+          id: 'lb',
+          assetId: 'load-balancer',
+          pos: [-48, 66],
+          options: { variant: 'active', label: 'Load\nBalancer' },
+          pill: { text: 'ACTIVE · VIP', icon: 'globe', tone: 'green', offset: [0, 48] },
+        },
+        {
+          id: 'srv-a',
+          assetId: 'app-server',
+          pos: [165, -72],
+          options: { variant: 'healthy', label: 'API A' },
+        },
+        {
+          id: 'cpu-a',
+          assetId: 'cpu-meter-pill',
+          pos: [165, -162],
+          options: { label: '34%' },
+        },
+        {
+          id: 'srv-b',
+          assetId: 'app-server',
+          pos: [275, 42],
+          options: { variant: 'overloaded', label: 'API B' },
+        },
+        {
+          id: 'cpu-b',
+          assetId: 'cpu-meter-pill',
+          pos: [275, -48],
+          options: { label: '96%' },
+        },
+        {
+          id: 'srv-img',
+          assetId: 'app-server',
+          pos: [148, 128],
+          options: { variant: 'images', label: 'Images' },
+        },
+        {
+          id: 'cpu-img',
+          assetId: 'cpu-meter-pill',
+          pos: [148, 174],
+          options: { label: '28%' },
+        },
+      ],
+      links: [
+        { id: 'lb-in', from: 'users', to: 'lb', trimStart: 62, trimEnd: 62 },
+        { id: 'lb-beat', from: 'lb2', to: 'lb', trimStart: 42, trimEnd: 62, style: 'beat' },
+        { id: 'lb-a', from: 'lb', to: 'srv-a', trimStart: 58, trimEnd: 58 },
+        { id: 'lb-b', from: 'lb', to: 'srv-b', trimStart: 60, trimEnd: 60 },
+        { id: 'lb-img', from: 'lb', to: 'srv-img', trimStart: 56, trimEnd: 56 },
+      ],
+      flows: [
+        {
+          route: ['lb-in', 'lb-a'],
+          packetAsset: 'packet-request',
+          speed: 135,
+          dwell: 0.12,
+          bounce: false,
+          scale: 1.05,
+        },
+        {
+          route: ['lb-in', 'lb-b'],
+          packetAsset: 'packet-request',
+          speed: 120,
+          dwell: 0.14,
+          bounce: false,
+          delay: 0.45,
+          scale: 1.15,
+        },
+        {
+          route: ['lb-in', 'lb-img'],
+          packetAsset: 'packet-request',
+          speed: 130,
+          dwell: 0.12,
+          bounce: false,
+          delay: 0.9,
           scale: 1.05,
         },
       ],

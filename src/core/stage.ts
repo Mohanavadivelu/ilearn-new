@@ -103,13 +103,14 @@ export class IsoStage {
           style === 'accent' ? 'iso-link--accent' : '',
           style === 'muted' ? 'iso-link--muted' : '',
           style === 'cut' ? 'iso-link--cut' : '',
+          style === 'beat' ? 'iso-link--beat' : '',
           link.animated ? 'iso-link--animated' : '',
         ]
           .filter(Boolean)
           .join(' ');
 
         const marker =
-          link.arrow === false || style === 'cut'
+          link.arrow === false || style === 'cut' || style === 'beat'
             ? ''
             : style === 'accent'
               ? ' marker-end="url(#iso-arrow-accent)"'
@@ -141,6 +142,7 @@ export class IsoStage {
             pillLabel({
               text: ent.pill.text,
               icon: ent.pill.icon,
+              tone: ent.pill.tone,
               cx: round(pt.x + ox),
               cy: round(pt.y + oy),
             })

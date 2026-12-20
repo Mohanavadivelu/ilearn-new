@@ -39,7 +39,14 @@ export interface AssetRenderOptions {
     | 'bot'
     | 'bitcoin'
     | 'message'
-    | 'skull';
+    | 'skull'
+    | 'headphones'
+    | 'inbox'
+    | 'users'
+    | 'gauge'
+    | 'split'
+    | 'replay'
+    | 'hourglass';
   /** Toggle CSS animations (default: true) */
   animated?: boolean;
   /** Optional asset-specific visual variant (e.g. padlock: 'closed' | 'open' | 'broken' | 'pq') */
@@ -85,6 +92,7 @@ export interface StageEntityConfig {
   pill?: {
     text: string;
     icon?: AssetRenderOptions['icon'];
+    tone?: 'paper' | 'green' | 'amber' | 'red' | 'violet' | 'gray';
     offset?: [number, number];
   };
   /** Optional speech callout positioned above the entity */
@@ -104,7 +112,7 @@ export interface StageLinkConfig {
   trimEnd?: number;
   /** Optional vertical/curve offset in pixels */
   curve?: number;
-  style?: 'solid' | 'dashed' | 'accent' | 'muted' | 'cut';
+  style?: 'solid' | 'dashed' | 'accent' | 'muted' | 'cut' | 'beat';
   animated?: boolean;
   arrow?: boolean;
 }

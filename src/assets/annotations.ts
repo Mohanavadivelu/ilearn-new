@@ -1,18 +1,20 @@
-import { miniIcon, pillLabel, speechBubble, wrapEntity } from '../core/primitives';
+import { miniIcon, pillLabel, speechBubble, wrapEntity, type PillTone } from '../core/primitives';
 import type { AssetDefinition } from '../core/types';
 
 export const pillLabelAsset: AssetDefinition = {
   id: 'pill-label',
   name: 'Pill Label',
   category: 'annotations',
-  description: 'Rounded entity caption pill with optional micro-icon.',
-  tags: ['label', 'pill', 'caption', 'tag', 'annotation'],
+  description:
+    'Rounded entity caption pill with optional micro-icon and semantic tones (paper, green, amber, red, violet, gray).',
+  tags: ['label', 'pill', 'caption', 'tag', 'annotation', 'badge'],
   bounds: { x: -64, y: -18, width: 128, height: 38 },
-  defaultOptions: { label: 'cell tower', icon: 'signal' },
+  defaultOptions: { label: 'cell tower', icon: 'signal', variant: 'paper' },
   render(options = {}) {
     const inner = pillLabel({
       text: options.label ?? 'cell tower',
       icon: options.icon ?? 'signal',
+      tone: (options.variant as PillTone | undefined) ?? 'paper',
     });
     return wrapEntity('pill-label', inner, options);
   },
@@ -99,8 +101,45 @@ export const statusBadgeAsset: AssetDefinition = {
   },
 };
 
+export const cpuMeterPillAsset: AssetDefinition = {
+  id: 'cpu-meter-pill',
+  name: 'CPU Meter Pill',
+  category: 'annotations',
+  description:
+    'Compact telemetry pill with CPU icon, threshold-colored load bar (green/amber/red), and percentage readout.',
+  tags: ['cpu', 'meter', 'gauge', 'load', 'telemetry', 'metrics', 'scale', 'annotation'],
+  bounds: { x: -48, y: -16, width: 96, height: 34 },
+  defaultOptions: { label: '36%' },
+  render(options = {}) {
+    const raw = options.label ?? '36%';
+    const parsed = parseFloat(raw.replace(/[^0-9.]/g, ''));
+    const pct = Number.isFinite(parsed) ? Math.max(0, Math.min(100, parsed)) : 36;
+    const barW = Math.max(3, Math.round(28 * (pct / 100) * 10) / 10);
+    const barFill =
+      options.accent ?? (pct < 60 ? '#7fc278' : pct < 85 ? '#efb041' : '#e5534b');
+
+    const inner = `
+      <rect x="-43" y="-8.5" width="86" height="21" rx="10.5" fill="var(--iso-pill-shadow)" />
+      <rect x="-43" y="-10.5" width="86" height="21" rx="10.5" fill="var(--iso-pill-bg)" stroke="var(--iso-ink)" stroke-width="1.35" />
+      <!-- CPU chip icon -->
+      <g transform="translate(-35.5 -5.5) scale(0.45833)" fill="none" stroke="var(--iso-muted)" stroke-width="4.6" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12 20v2M12 2v2M17 20v2M17 2v2M2 12h2M2 17h2M2 7h2M20 12h2M20 17h2M20 7h2M7 20v2M7 2v2" />
+        <rect x="4" y="4" width="16" height="16" rx="2" />
+        <rect x="8" y="8" width="8" height="8" rx="1" />
+      </g>
+      <!-- Load bar track & threshold fill -->
+      <rect x="-20" y="-3.5" width="28" height="7" rx="3.5" fill="var(--iso-surface-2)" />
+      <rect x="-20" y="-3.5" width="${barW}" height="7" rx="3.5" fill="${barFill}" />
+      <!-- Percentage readout -->
+      <text x="35" y="3.6" text-anchor="end" font-size="10.2" font-weight="800">${Math.round(pct)}%</text>
+    `;
+    return wrapEntity('cpu-meter-pill', inner, options);
+  },
+};
+
 export const annotationAssets: AssetDefinition[] = [
   pillLabelAsset,
   speechBubbleAsset,
   statusBadgeAsset,
+  cpuMeterPillAsset,
 ];

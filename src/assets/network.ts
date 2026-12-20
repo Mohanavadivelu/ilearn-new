@@ -4,6 +4,7 @@ import {
   isoBox,
   isoBoxVertices,
   isoCylinder,
+  isoPrism,
   isoRoundedBox,
   isoSlab,
   miniIcon,
@@ -383,10 +384,71 @@ export const serviceBlockAsset: AssetDefinition = {
   },
 };
 
+export const loadBalancerAsset: AssetDefinition = {
+  id: 'load-balancer',
+  name: 'Load Balancer',
+  category: 'network',
+  description:
+    'Pastel-orange isometric prism with 3-way routing glyph and bevel sheen (variants: active, standby, down, overloaded).',
+  tags: ['load-balancer', 'lb', 'nginx', 'haproxy', 'proxy', 'routing', 'l4', 'l7', 'vip', 'scale'],
+  bounds: { x: -64, y: -82, width: 128, height: 120 },
+  defaultOptions: { variant: 'active', label: 'Load\nBalancer' },
+  render(options = {}) {
+    const variant = (options.variant ?? 'active') as 'active' | 'standby' | 'down' | 'overloaded';
+    const isDead = variant === 'down';
+    const isStandby = variant === 'standby';
+    const isHot = variant === 'overloaded';
+
+    const prism = isoPrism({
+      x0: -2,
+      x1: 2,
+      y0: -2,
+      y1: 2,
+      h: 46,
+      radius: 9,
+      topFill: options.accent ?? 'url(#iso-pastel-orange-top)',
+      sideFill: 'url(#iso-pastel-orange-side)',
+      heat: isHot ? 1 : 0,
+      dead: isDead ? 1 : 0,
+      dim: isStandby ? 1 : 0,
+    });
+
+    const lines = (options.label ?? (isStandby ? 'Standby\nLB' : 'Load\nBalancer'))
+      .split('\n')
+      .slice(0, 2);
+    const contentOpacity = isDead ? 0.5 : isStandby ? 0.65 : 1;
+    const labelMarkup =
+      lines.length === 1
+        ? `<text x="0" y="-11.5" text-anchor="middle" font-size="13" font-weight="800" style="fill:#211e1b">${escapeXml(lines[0])}</text>`
+        : `<text x="0" y="-19.5" text-anchor="middle" font-size="12.5" font-weight="800" style="fill:#211e1b">${escapeXml(lines[0])}</text>
+           <text x="0" y="-4" text-anchor="middle" font-size="12.5" font-weight="800" style="fill:#211e1b">${escapeXml(lines[1])}</text>`;
+
+    const glyph = isDead
+      ? `<g stroke="#c0392b" stroke-width="3.2" stroke-linecap="round">
+          <path d="M-9 -56 L9 -38 M9 -56 L-9 -38" />
+        </g>`
+      : `<g transform="translate(0 -47)" fill="none" stroke="#211e1b" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="-8" cy="0" r="3" fill="#211e1b" />
+          <path d="M-5 0 h4 M-1 0 C3 0 3 -8 8 -8 M-1 0 C3 0 3 8 8 8 M-1 0 h9" />
+          <path d="M5.5 -10.5 l3 2.5 -3 2.5 M5.5 -2.5 l3 2.5 -3 2.5 M5.5 5.5 l3 2.5 -3 2.5" />
+        </g>`;
+
+    const inner = `
+      ${prism.markup}
+      <g opacity="${contentOpacity}">
+        ${glyph}
+        ${labelMarkup}
+      </g>
+    `;
+    return wrapEntity('load-balancer', inner, options);
+  },
+};
+
 export const networkAssets: AssetDefinition[] = [
   cellTowerAsset,
   carrierSlabAsset,
   serviceBlockAsset,
+  loadBalancerAsset,
   wifiRouterAsset,
   networkSwitchAsset,
   firewallAsset,

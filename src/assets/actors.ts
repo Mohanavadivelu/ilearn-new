@@ -3,6 +3,7 @@ import {
   isoBox,
   isoBoxVertices,
   isoCylinder,
+  isoPrism,
   isoRoundedBox,
   wrapEntity,
 } from '../core/primitives';
@@ -462,11 +463,169 @@ export const aiBotAsset: AssetDefinition = {
   },
 };
 
+export const browserWindowAsset: AssetDefinition = {
+  id: 'browser-window',
+  name: 'Browser Window',
+  category: 'actors',
+  description:
+    'Isometric 3D browser panel on a warm stone stand with traffic lights, HTTPS URL bar, and page skeleton.',
+  tags: ['browser', 'web', 'https', 'tls', 'pq-tls', 'client', 'window', 'page'],
+  bounds: { x: -60, y: -92, width: 120, height: 124 },
+  defaultOptions: { label: 'shop.example' },
+  render(options = {}) {
+    const domain = options.label ?? 'shop.example';
+    const ctaFill = options.accent ?? '#7FB98F';
+    const inner = `
+      ${groundShadow(56, 26, 'lg', 0, 5)}
+      <g transform="scale(0.84) translate(266 91)">
+        <!-- Warm stone pedestal -->
+        <path d="M-327.4,-72.1 Q-327.4,-74.1 -325.61,-73.21 L-309.59,-65.19 Q-307.8,-64.3 -307.8,-62.3 L-307.8,-62.3 Q-307.8,-60.3 -309.59,-61.19 L-325.61,-69.21 Q-327.4,-70.1 -327.4,-72.1 Z" fill="#B8AFA0" />
+        <path d="M-307.8,-62.3 Q-307.8,-64.3 -306.01,-65.19 L-206.39,-115.01 Q-204.6,-115.9 -204.6,-113.9 L-204.6,-113.9 Q-204.6,-111.9 -206.39,-111.01 L-306.01,-61.19 Q-307.8,-60.3 -307.8,-62.3 Z" fill="#CFC7B9" />
+        <path d="M-325.61,-73.21 Q-327.4,-74.1 -325.61,-74.99 L-225.99,-124.81 Q-224.2,-125.7 -222.41,-124.81 L-206.39,-116.79 Q-204.6,-115.9 -206.39,-115.01 L-306.01,-65.19 Q-307.8,-64.3 -309.59,-65.19 Z" fill="#E9E3D8" />
+        <path d="M-327.4,-72.1 Q-327.4,-74.1 -325.61,-74.99 L-225.99,-124.81 Q-224.2,-125.7 -222.41,-124.81 L-206.39,-116.79 Q-204.6,-115.9 -204.6,-113.9 L-204.6,-113.9 Q-204.6,-111.9 -206.39,-111.01 L-306.01,-61.19 Q-307.8,-60.3 -309.59,-61.19 L-325.61,-69.21 Q-327.4,-70.1 -327.4,-72.1 Z" fill="none" stroke="var(--iso-ink)" stroke-width="1.4" stroke-linejoin="round" />
+        <!-- Upright isometric browser slab -->
+        <path d="M-328.8,-128.9 Q-328.8,-132.4 -325.67,-133.97 L-211.93,-190.83 Q-208.8,-192.4 -206,-191 L-206,-191 Q-203.2,-189.6 -203.2,-186.1 L-203.2,-127.1 Q-203.2,-123.6 -206.33,-122.03 L-320.07,-65.17 Q-323.2,-63.6 -326,-65 L-326,-65 Q-328.8,-66.4 -328.8,-69.9 Z" fill="#D9CFBF" />
+        <path d="M-326,-131 Q-328.8,-132.4 -325.67,-133.97 L-211.93,-190.83 Q-208.8,-192.4 -206,-191 L-206,-191 Q-203.2,-189.6 -206.33,-188.03 L-320.07,-131.17 Q-323.2,-129.6 -326,-131 Z" fill="#F4EEE5" />
+        <path d="M-323.2,-126.1 Q-323.2,-129.6 -320.07,-131.17 L-206.33,-188.03 Q-203.2,-189.6 -203.2,-186.1 L-203.2,-127.1 Q-203.2,-123.6 -206.33,-122.03 L-320.07,-65.17 Q-323.2,-63.6 -323.2,-67.1 Z" fill="#FFFDF6" stroke="#211e1b" stroke-width="1.05" stroke-linejoin="round" />
+        <path d="M-328.8,-128.9 Q-328.8,-132.4 -325.67,-133.97 L-211.93,-190.83 Q-208.8,-192.4 -206,-191 L-206,-191 Q-203.2,-189.6 -203.2,-186.1 L-203.2,-127.1 Q-203.2,-123.6 -206.33,-122.03 L-320.07,-65.17 Q-323.2,-63.6 -326,-65 L-326,-65 Q-328.8,-66.4 -328.8,-69.9 Z" fill="none" stroke="var(--iso-ink)" stroke-width="1.5" stroke-linejoin="round" />
+        <!-- Skewed browser chrome UI -->
+        <g transform="matrix(1 -0.5 0 1 -323.2 -129.6)">
+          <path d="M0,9 H120" stroke="#211e1b" stroke-width="0.95" />
+          <circle cx="6" cy="4.6" r="1.6" fill="#E5534B" />
+          <circle cx="11" cy="4.6" r="1.6" fill="#EFB041" />
+          <circle cx="16" cy="4.6" r="1.6" fill="#7FB98F" />
+          <rect x="4" y="12" width="112" height="10" rx="5" fill="#F1ECE2" stroke="#CFC7B9" stroke-width="0.9" />
+          <path d="M8.6,16.6 v-1.6 a2,2 0 0 1 4,0 v1.6" fill="none" stroke="#2F7D4F" stroke-width="1.15" />
+          <rect x="7.6" y="16.4" width="6" height="4.4" rx="1" fill="#2F7D4F" />
+          <text x="17" y="19.6" font-size="6.6" font-weight="700" style="fill:#3D3935">${escapeXml(domain)}</text>
+          <rect x="8" y="28" width="34" height="5" rx="2.5" fill="#C9BFAF" />
+          <rect x="8" y="37" width="104" height="6.5" rx="1.6" fill="#FFFFFF" stroke="#CFC7B9" stroke-width="0.85" />
+          <rect x="8" y="46" width="104" height="6.5" rx="1.6" fill="#FFFFFF" stroke="#CFC7B9" stroke-width="0.85" />
+          <rect x="86" y="59" width="26" height="5" rx="2" fill="${ctaFill}" />
+        </g>
+      </g>
+    `;
+    return wrapEntity('browser-window', inner, options);
+  },
+};
+
+export const eavesdropperAsset: AssetDefinition = {
+  id: 'eavesdropper',
+  name: 'Eavesdropper (Eve)',
+  category: 'actors',
+  description:
+    'Passive wiretapper figure on a purple pedestal wearing over-ear headphones (Eve / recorder).',
+  tags: ['eve', 'eavesdropper', 'wiretap', 'headphones', 'hndl', 'recorder', 'observer', 'actor'],
+  bounds: { x: -34, y: -74, width: 68, height: 92 },
+  render(options = {}) {
+    const topColor = options.accent ?? '#7C63D0';
+    const shadeColor = '#5A43A6';
+    const inner = `
+      ${groundShadow(22, 11, 'md', 0, 5)}
+      <g transform="scale(1.15)">
+        <!-- 3D Cylindrical Purple Pedestal -->
+        <path d="M-15,0 V4 A15,7.5 0 0 0 15,4 V0 Z" fill="${shadeColor}" stroke="var(--iso-ink)" stroke-width="1.3" stroke-linejoin="round" />
+        <ellipse cx="0" cy="0" rx="15" ry="7.5" fill="${topColor}" stroke="var(--iso-ink)" stroke-width="1.3" />
+        <ellipse cx="0" cy="-0.6" rx="10.5" ry="5" fill="#FFFFFF" opacity="0.22" />
+        <g transform="translate(0 -1)">
+          <!-- Legs -->
+          <rect x="-7" y="-15" width="5.6" height="14" rx="2.4" fill="#3B3550" stroke="var(--iso-ink)" stroke-width="1.2" />
+          <rect x="1.4" y="-15" width="5.6" height="14" rx="2.4" fill="#3B3550" stroke="var(--iso-ink)" stroke-width="1.2" />
+          <!-- Left arm -->
+          <path d="M-9.5,-32 Q-13.5,-25 -11.5,-17" fill="none" stroke="var(--iso-ink)" stroke-width="6.6" stroke-linecap="round" />
+          <path d="M-9.5,-32 Q-13.5,-25 -11.5,-17" fill="none" stroke="${shadeColor}" stroke-width="4.2" stroke-linecap="round" />
+          <!-- Torso -->
+          <path d="M-10,-13 L-11,-30 Q-11,-36 -5,-36.5 L5,-36.5 Q11,-36 11,-30 L10,-13 Q0,-11 -10,-13 Z" fill="${topColor}" stroke="var(--iso-ink)" stroke-width="1.4" stroke-linejoin="round" />
+          <path d="M4,-12 Q8,-12.4 10,-13 L11,-30 Q11,-36 5,-36.5 L4,-36.5 Z" fill="${shadeColor}" opacity="0.55" />
+          <!-- Right arm & hands -->
+          <path d="M9.5,-32 Q13.5,-25 11.5,-17" fill="none" stroke="var(--iso-ink)" stroke-width="6.6" stroke-linecap="round" />
+          <path d="M9.5,-32 Q13.5,-25 11.5,-17" fill="none" stroke="${topColor}" stroke-width="4.2" stroke-linecap="round" />
+          <circle cx="-11.5" cy="-17" r="2.5" fill="#EAC3A0" stroke="var(--iso-ink)" stroke-width="1" />
+          <circle cx="11.5" cy="-17" r="2.5" fill="#EAC3A0" stroke="var(--iso-ink)" stroke-width="1" />
+          <!-- Head, eyes & bob hair -->
+          <circle cx="0" cy="-44" r="8.6" fill="#EAC3A0" stroke="var(--iso-ink)" stroke-width="1.3" />
+          <circle cx="-3" cy="-43.4" r="1" fill="#2B2620" />
+          <circle cx="3" cy="-43.4" r="1" fill="#2B2620" />
+          <path d="M-9.6,-37.5 V-45 A9.6,9.6 0 0 1 9.6,-45 V-37.5 Q7.4,-36.5 6.4,-39.5 V-44 Q0,-48.5 -6.4,-44 V-39.5 Q-7.4,-36.5 -9.6,-37.5 Z" fill="#2E2A3A" stroke="var(--iso-ink)" stroke-width="1.2" stroke-linejoin="round" />
+          <!-- Over-ear headphones -->
+          <path d="M-9.6,-44 A9.6,10.6 0 0 1 9.6,-44" fill="none" stroke="#2B2B33" stroke-width="2.6" />
+          <rect x="-12.4" y="-47.5" width="4.6" height="8" rx="2" fill="#2B2B33" stroke="var(--iso-ink)" stroke-width="1" />
+          <rect x="7.8" y="-47.5" width="4.6" height="8" rx="2" fill="#2B2B33" stroke="var(--iso-ink)" stroke-width="1" />
+          <rect x="8.9" y="-45.6" width="2.4" height="4.2" rx="1" fill="#B79CE6" />
+        </g>
+      </g>
+    `;
+    return wrapEntity('eavesdropper', inner, options);
+  },
+};
+
+export const userCrowdAsset: AssetDefinition = {
+  id: 'user-crowd',
+  name: 'User Crowd',
+  category: 'actors',
+  description:
+    'Isometric crowd slab holding 15 colorful user pawns for high-traffic and load-balancing diagrams.',
+  tags: ['users', 'crowd', 'traffic', 'clients', 'scale', 'load-balancing', 'pawns', 'actor'],
+  bounds: { x: -72, y: -56, width: 144, height: 100 },
+  render(options = {}) {
+    const prism = isoPrism({
+      x0: -4.2,
+      x1: 4.2,
+      y0: -2.8,
+      y1: 2.8,
+      h: 10,
+      radius: 8,
+      topFill: 'url(#iso-pastel-slab-top)',
+      sideFill: 'url(#iso-pastel-slab-side)',
+      strokeWidth: 1.6,
+      shadowOpacity: 0.2,
+    });
+
+    const palette = ['#F3B47F', '#A9C5E8', '#B3D79F', '#CBBAE6', '#F6CD82'];
+    const pawns: Array<{ x: number; y: number; depth: number; color: string }> = [];
+    for (let i = -2; i <= 2; i++) {
+      for (let j = -1; j <= 1; j++) {
+        const gx = i * 1.65;
+        const gy = j * 1.65;
+        pawns.push({
+          x: round(14 * (gx + gy)),
+          y: round(7 * (gx - gy) - 10),
+          depth: gx - gy,
+          color: palette[Math.abs(i * 3 + j * 7) % palette.length],
+        });
+      }
+    }
+    pawns.sort((a, b) => a.depth - b.depth);
+
+    const pawnsMarkup = pawns
+      .map(
+        (p) => `
+        <g transform="translate(${p.x} ${p.y}) scale(1.22)">
+          <ellipse cx="0" cy="0" rx="5.6" ry="2.8" fill="#6b5236" opacity="0.18" />
+          <path d="M-5.2,0 V-9 A5.2,5.2 0 0 1 5.2,-9 V0 A5.2,2.4 0 0 1 -5.2,0 Z" fill="${p.color}" stroke="#211e1b" stroke-width="1.25" />
+          <circle cx="0" cy="-17.6" r="4.3" fill="#fdf6ec" stroke="#211e1b" stroke-width="1.25" />
+        </g>`
+      )
+      .join('');
+
+    const inner = `
+      <g transform="scale(0.68)">
+        ${prism.markup}
+        ${pawnsMarkup}
+      </g>
+    `;
+    return wrapEntity('user-crowd', inner, options);
+  },
+};
+
 export const actorAssets: AssetDefinition[] = [
   personAsset,
+  userCrowdAsset,
   attackerAsset,
+  eavesdropperAsset,
   smartphoneAsset,
   laptopAsset,
+  browserWindowAsset,
   cardTerminalAsset,
   aiBotAsset,
 ];

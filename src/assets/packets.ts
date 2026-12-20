@@ -363,9 +363,63 @@ export const documentPacketAsset: AssetDefinition = {
   },
 };
 
+export const pqSealedPacketAsset: AssetDefinition = {
+  id: 'packet-pq-sealed',
+  name: 'Post-Quantum Sealed Packet',
+  category: 'packets',
+  description:
+    'Hybrid post-quantum sealed envelope stamped with twin green (X25519) and violet (ML-KEM) security seals.',
+  tags: ['pq', 'post-quantum', 'ml-kem', 'x25519', 'hybrid', 'tls', 'envelope', 'encrypted', 'packet'],
+  bounds: { x: -16, y: -14, width: 32, height: 28 },
+  render(options = {}) {
+    const pqSeal = options.accent ?? '#8B5CF6';
+    const inner = `
+      <g transform="scale(1.3)">
+        <rect x="-7.5" y="-5.5" width="15" height="11" rx="1.6" fill="#FFF8EC" stroke="#2B2620" stroke-width="1.3" />
+        <path d="M-7 -5 L0 1.2 L7 -5" fill="none" stroke="#2B2620" stroke-width="1.1" stroke-linejoin="round" />
+        <circle cx="-2.6" cy="1.6" r="3" fill="#2FBF71" stroke="#17663B" stroke-width="1" />
+        <circle cx="2.6" cy="1.6" r="3" fill="${pqSeal}" stroke="#4C1D95" stroke-width="1" />
+      </g>
+    `;
+    return wrapEntity('packet-pq-sealed', inner, options);
+  },
+};
+
+export const requestPacketAsset: AssetDefinition = {
+  id: 'packet-request',
+  name: 'Traffic Request Token',
+  category: 'packets',
+  description:
+    'Minimal system-design traffic token for load balancing and scale diagrams (variants: req, return, heavy, health, fail).',
+  tags: ['request', 'traffic', 'heavy', 'health-check', 'probe', 'fail', 'load-balancing', 'packet'],
+  bounds: { x: -12, y: -12, width: 24, height: 24 },
+  defaultOptions: { variant: 'req' },
+  render(options = {}) {
+    const variant = (options.variant ?? 'req') as 'req' | 'return' | 'heavy' | 'health' | 'fail';
+    let art = '';
+    if (variant === 'heavy') {
+      art = `<rect x="-6.5" y="-6.5" width="13" height="13" rx="3.6" fill="${options.accent ?? '#e8834d'}" stroke="var(--iso-ink)" stroke-width="1.7" />`;
+    } else if (variant === 'health') {
+      art = `<circle cx="0" cy="0" r="4.6" fill="#f4fbef" stroke="#2f8a43" stroke-width="2.2" />`;
+    } else if (variant === 'return') {
+      art = `<circle cx="0" cy="0" r="5" fill="${options.accent ?? '#9fd28f'}" stroke="var(--iso-ink)" stroke-width="1.6" />`;
+    } else if (variant === 'fail') {
+      art = `
+        <circle cx="0" cy="0" r="6.5" fill="#e5534b" stroke="#8f2a22" stroke-width="1.5" />
+        <path d="M-3.2 -3.2 L3.2 3.2 M3.2 -3.2 L-3.2 3.2" fill="none" stroke="#FFFFFF" stroke-width="1.9" stroke-linecap="round" />
+      `;
+    } else {
+      art = `<circle cx="0" cy="0" r="5" fill="${options.accent ?? '#f3b47f'}" stroke="var(--iso-ink)" stroke-width="1.6" />`;
+    }
+    return wrapEntity('packet-request', art, options);
+  },
+};
+
 export const packetAssets: AssetDefinition[] = [
   envelopePlainAsset,
   envelopeEncryptedAsset,
+  pqSealedPacketAsset,
+  requestPacketAsset,
   cryptoKeyAsset,
   certShieldAsset,
   pingSignalAsset,

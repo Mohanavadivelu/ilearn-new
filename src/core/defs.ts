@@ -75,6 +75,43 @@ export function getSharedDefs(): string {
     <stop offset="100%" stop-color="var(--iso-metal-right)" />
   </linearGradient>
 
+  <!-- Soft pastel prism gradients (Load Balancer, App Server, Media, Crowd Slab) -->
+  <linearGradient id="iso-pastel-orange-top" x1="0%" y1="0%" x2="35%" y2="100%">
+    <stop offset="0%" stop-color="#fee6cc" />
+    <stop offset="100%" stop-color="#fcd4ad" />
+  </linearGradient>
+  <linearGradient id="iso-pastel-orange-side" x1="0%" y1="0%" x2="0%" y2="100%">
+    <stop offset="0%" stop-color="#f9c697" />
+    <stop offset="100%" stop-color="#f3b47f" />
+  </linearGradient>
+
+  <linearGradient id="iso-pastel-blue-top" x1="0%" y1="0%" x2="35%" y2="100%">
+    <stop offset="0%" stop-color="#dfebf9" />
+    <stop offset="100%" stop-color="#cde0f5" />
+  </linearGradient>
+  <linearGradient id="iso-pastel-blue-side" x1="0%" y1="0%" x2="0%" y2="100%">
+    <stop offset="0%" stop-color="#bcd3ef" />
+    <stop offset="100%" stop-color="#a9c5e8" />
+  </linearGradient>
+
+  <linearGradient id="iso-pastel-yellow-top" x1="0%" y1="0%" x2="35%" y2="100%">
+    <stop offset="0%" stop-color="#fff3d6" />
+    <stop offset="100%" stop-color="#fee7b8" />
+  </linearGradient>
+  <linearGradient id="iso-pastel-yellow-side" x1="0%" y1="0%" x2="0%" y2="100%">
+    <stop offset="0%" stop-color="#fcdb9c" />
+    <stop offset="100%" stop-color="#f6cd82" />
+  </linearGradient>
+
+  <linearGradient id="iso-pastel-slab-top" x1="0%" y1="0%" x2="35%" y2="100%">
+    <stop offset="0%" stop-color="#f7f0e7" />
+    <stop offset="100%" stop-color="#f0e7dc" />
+  </linearGradient>
+  <linearGradient id="iso-pastel-slab-side" x1="0%" y1="0%" x2="0%" y2="100%">
+    <stop offset="0%" stop-color="#ece2d5" />
+    <stop offset="100%" stop-color="#e3d7c8" />
+  </linearGradient>
+
   <!-- Soft ground shadow & state filters -->
   <filter id="iso-blur-sm" x="-40%" y="-40%" width="180%" height="180%">
     <feGaussianBlur stdDeviation="2" />

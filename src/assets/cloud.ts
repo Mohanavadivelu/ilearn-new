@@ -3,10 +3,11 @@ import {
   isoBox,
   isoBoxVertices,
   isoCylinder,
+  isoPrism,
   isoRoundedBox,
   wrapEntity,
 } from '../core/primitives';
-import { pts, round } from '../core/iso';
+import { escapeXml, pts, round } from '../core/iso';
 import type { AssetDefinition } from '../core/types';
 
 export const serverRackAsset: AssetDefinition = {
@@ -441,12 +442,124 @@ export const quantumComputerAsset: AssetDefinition = {
   },
 };
 
+export const archiveBoxAsset: AssetDefinition = {
+  id: 'archive-box',
+  name: 'Archive Box',
+  category: 'cloud',
+  description:
+    'Isometric cardboard filing archive box with paper stack and front index label (variants: full, open).',
+  tags: ['archive', 'box', 'storage', 'hndl', 'harvest', 'logs', 'backup', 'files', 'pq-tls'],
+  bounds: { x: -50, y: -52, width: 100, height: 82 },
+  defaultOptions: { variant: 'full' },
+  render(options = {}) {
+    const isFull = (options.variant ?? 'full') !== 'open';
+    const paperTransform = isFull ? ' transform="translate(0 -15.4)"' : '';
+    const inner = `
+      ${groundShadow(44, 22, 'md', 0, 5)}
+      <g transform="translate(-294 77)">
+        <!-- Dark interior box cavity -->
+        <path d="M253.79,-98.71 Q252,-99.6 253.79,-100.49 L295.01,-121.11 Q296.8,-122 298.59,-121.11 L334.21,-103.29 Q336,-102.4 334.21,-101.51 L292.99,-80.89 Q291.2,-80 289.41,-80.89 Z" fill="#8A6A44" />
+        <!-- Paper stack (full sits flush at rim, open sits deep in cavity) -->
+        <g${paperTransform}>
+          <path d="M259.39,-83.31 Q257.6,-84.2 259.39,-85.09 L295.01,-102.91 Q296.8,-103.8 298.59,-102.91 L328.61,-87.89 Q330.4,-87 328.61,-86.11 L292.99,-68.29 Q291.2,-67.4 289.41,-68.29 Z" fill="#FFF8EC" stroke="#211e1b" stroke-width="1" />
+          <path d="M266,-84.2 L296.8,-99.6" stroke="#D6CEC0" stroke-width="1.2" />
+          <path d="M275.8,-79.3 L306.6,-94.7" stroke="#D6CEC0" stroke-width="1.2" />
+          <path d="M285.6,-74.4 L316.4,-89.8" stroke="#D6CEC0" stroke-width="1.2" />
+        </g>
+        <!-- Cardboard outer walls -->
+        <path d="M252,-97.6 Q252,-99.6 253.79,-98.71 L289.41,-80.89 Q291.2,-80 291.2,-78 L291.2,-58 Q291.2,-56 289.41,-56.89 L253.79,-74.71 Q252,-75.6 252,-77.6 Z" fill="#B8854C" />
+        <path d="M291.2,-78 Q291.2,-80 292.99,-80.89 L334.21,-101.51 Q336,-102.4 336,-100.4 L336,-80.4 Q336,-78.4 334.21,-77.51 L292.99,-56.89 Q291.2,-56 291.2,-58 Z" fill="${options.accent ?? '#CF9F63'}" />
+        <!-- Outer silhouette stroke -->
+        <path d="M252,-97.6 Q252,-99.6 253.79,-100.49 L295.01,-121.11 Q296.8,-122 298.59,-121.11 L334.21,-103.29 Q336,-102.4 336,-100.4 L336,-80.4 Q336,-78.4 334.21,-77.51 L292.99,-56.89 Q291.2,-56 289.41,-56.89 L253.79,-74.71 Q252,-75.6 252,-77.6 Z" fill="none" stroke="var(--iso-ink)" stroke-width="1.55" stroke-linejoin="round" />
+        <!-- Front index label plate -->
+        <g transform="matrix(1 -0.5 0 1 291.2 -80)">
+          <rect x="10" y="6" width="24.8" height="7" rx="1.5" fill="#FFF8EC" stroke="#211e1b" stroke-width="0.95" />
+        </g>
+      </g>
+    `;
+    return wrapEntity('archive-box', inner, options);
+  },
+};
+
+export const appServerAsset: AssetDefinition = {
+  id: 'app-server',
+  name: 'App / API Server',
+  category: 'cloud',
+  description:
+    'Chamfered pastel isometric server prism with 2U/file glyph and operational states (variants: healthy, overloaded, draining, dead, images).',
+  tags: ['server', 'app', 'api', 'backend', 'node', 'instance', 'scale', 'load-balancing', 'images'],
+  bounds: { x: -64, y: -82, width: 128, height: 120 },
+  defaultOptions: { variant: 'healthy', label: 'Server A' },
+  render(options = {}) {
+    const variant = (options.variant ?? 'healthy') as
+      | 'healthy'
+      | 'overloaded'
+      | 'draining'
+      | 'dead'
+      | 'images';
+    const isImages = variant === 'images';
+    const isDead = variant === 'dead';
+    const isDraining = variant === 'draining';
+    const isHot = variant === 'overloaded';
+
+    const prism = isoPrism({
+      x0: -2,
+      x1: 2,
+      y0: -2,
+      y1: 2,
+      h: 46,
+      radius: 9,
+      topFill:
+        options.accent ?? (isImages ? 'url(#iso-pastel-yellow-top)' : 'url(#iso-pastel-blue-top)'),
+      sideFill: isImages ? 'url(#iso-pastel-yellow-side)' : 'url(#iso-pastel-blue-side)',
+      heat: isHot ? 1 : 0,
+      dead: isDead ? 1 : 0,
+      dim: isDraining ? 1 : 0,
+    });
+
+    const lines = (options.label ?? (isImages ? 'Images' : 'Server A')).split('\n').slice(0, 2);
+    const contentOpacity = isDead ? 0.5 : isDraining ? 0.65 : 1;
+    const labelMarkup =
+      lines.length === 1
+        ? `<text x="0" y="-11.5" text-anchor="middle" font-size="13" font-weight="800" style="fill:#211e1b">${escapeXml(lines[0])}</text>`
+        : `<text x="0" y="-19.5" text-anchor="middle" font-size="12.5" font-weight="800" style="fill:#211e1b">${escapeXml(lines[0])}</text>
+           <text x="0" y="-4" text-anchor="middle" font-size="12.5" font-weight="800" style="fill:#211e1b">${escapeXml(lines[1])}</text>`;
+
+    const glyph = isDead
+      ? `<g stroke="#c0392b" stroke-width="3.2" stroke-linecap="round">
+          <path d="M-9 -56 L9 -38 M9 -56 L-9 -38" />
+        </g>`
+      : isImages
+        ? `<g transform="translate(-12 -59)" fill="none" stroke="#211e1b" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.7.7l3.6 3.6A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z" />
+            <path d="M14 2v5a1 1 0 0 0 1 1h5" />
+          </g>`
+        : `<g transform="translate(0 -47)" fill="none" stroke="#211e1b" stroke-width="1.9" stroke-linecap="round">
+            <rect x="-11" y="-10" width="22" height="8.5" rx="2.2" />
+            <rect x="-11" y="1.5" width="22" height="8.5" rx="2.2" />
+            <path d="M-6.5 -5.75h.01M-6.5 5.75h.01" stroke-width="2.6" />
+            <path d="M1 -5.75h5.5M1 5.75h5.5" />
+          </g>`;
+
+    const inner = `
+      ${prism.markup}
+      <g opacity="${contentOpacity}">
+        ${glyph}
+        ${labelMarkup}
+      </g>
+    `;
+    return wrapEntity('app-server', inner, options);
+  },
+};
+
 export const cloudAssets: AssetDefinition[] = [
   serverRackAsset,
+  appServerAsset,
   cloudClusterAsset,
   databaseAsset,
   bankBuildingAsset,
   powerPlantAsset,
   bitcoinMinerAsset,
   quantumComputerAsset,
+  archiveBoxAsset,
 ];

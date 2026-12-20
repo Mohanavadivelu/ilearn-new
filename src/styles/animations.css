@@ -69,6 +69,11 @@
   50% { opacity: 0.45; }
 }
 
+@keyframes iso-heat-pulse {
+  0%, 100% { opacity: 0.42; }
+  50% { opacity: 0.98; }
+}
+
 @keyframes iso-dash-flow {
   from { stroke-dashoffset: 18; }
   to { stroke-dashoffset: 0; }
@@ -137,6 +142,10 @@
   animation: iso-bot-bad 0.9s steps(2, jump-none) infinite;
 }
 
+.iso-heat-pulse {
+  animation: iso-heat-pulse 1.3s ease-in-out infinite;
+}
+
 .iso-link--animated {
   stroke-dasharray: 5 4;
   animation: iso-dash-flow 0.9s linear infinite;
@@ -171,6 +180,7 @@
 .iso-ent--muted .iso-spin,
 .iso-ent--muted .iso-qglow,
 .iso-ent--muted .iso-bot-eyes,
+.iso-ent--muted .iso-heat-pulse,
 .iso-ent--static .iso-blink,
 .iso-ent--static .iso-led,
 .iso-ent--static .iso-radio-arc,
@@ -179,7 +189,8 @@
 .iso-ent--static .iso-steam,
 .iso-ent--static .iso-spin,
 .iso-ent--static .iso-qglow,
-.iso-ent--static .iso-bot-eyes {
+.iso-ent--static .iso-bot-eyes,
+.iso-ent--static .iso-heat-pulse {
   animation-play-state: paused;
 }
 
@@ -207,6 +218,7 @@
   .iso-spin,
   .iso-qglow,
   .iso-bot-eyes,
+  .iso-heat-pulse,
   .iso-link--animated {
     animation: none !important;
   }

@@ -147,3 +147,9 @@
   stroke-width: 2px;
   stroke-dasharray: 7 6;
 }
+
+.iso-link--beat {
+  stroke: #3fa456;
+  stroke-width: 2px;
+  stroke-dasharray: 1.5 5.5;
+}
