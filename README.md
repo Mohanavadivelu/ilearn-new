@@ -8,7 +8,7 @@ A reusable, zero-dependency **isometric inline-SVG component library** and light
 # Launch the interactive component catalog & animated stage demo
 npm run dev
 
-# Type-check, build the ES library, and validate all 22 SVG assets
+# Type-check, build the ES library, and validate all SVG assets
 npm run typecheck
 npm run validate
 

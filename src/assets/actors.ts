@@ -1,5 +1,12 @@
-import { groundShadow, isoBox, isoBoxVertices, isoCylinder, wrapEntity } from '../core/primitives';
-import { pts, round } from '../core/iso';
+import {
+  groundShadow,
+  isoBox,
+  isoBoxVertices,
+  isoCylinder,
+  isoRoundedBox,
+  wrapEntity,
+} from '../core/primitives';
+import { escapeXml, pts, round } from '../core/iso';
 import type { AssetDefinition } from '../core/types';
 
 export const personAsset: AssetDefinition = {
@@ -160,9 +167,198 @@ export const laptopAsset: AssetDefinition = {
   },
 };
 
+export const cardTerminalAsset: AssetDefinition = {
+  id: 'card-terminal',
+  name: 'Card Terminal',
+  category: 'actors',
+  description:
+    'Isometric POS payment terminal with EMV chip card, screen, and keypad (variants: approved, idle, declined, skimmer, tap).',
+  tags: ['terminal', 'pos', 'payment', 'card', 'emv', 'nfc', 'skimmer', 'retail'],
+  bounds: { x: -42, y: -74, width: 84, height: 100 },
+  defaultOptions: { variant: 'approved' },
+  render(options = {}) {
+    const variant = (options.variant ?? 'approved') as
+      | 'approved'
+      | 'idle'
+      | 'declined'
+      | 'skimmer'
+      | 'tap';
+    const isSkimmer = variant === 'skimmer';
+    const isTap = variant === 'tap';
+    const skimmerOffset = isSkimmer ? 8 : 0;
+
+    const screenColors: Record<typeof variant, { bg: string; fg: string }> = {
+      approved: { bg: '#BDE8C9', fg: '#1F6B3A' },
+      idle: { bg: '#E8EEF4', fg: '#2E3440' },
+      tap: { bg: '#E8EEF4', fg: '#2E3440' },
+      skimmer: { bg: '#E8EEF4', fg: '#2E3440' },
+      declined: { bg: '#F6C4BE', fg: '#B3261E' },
+    };
+    const { bg: screenBg, fg: textFg } = screenColors[variant] ?? screenColors.approved;
+
+    const W = (dx: number, dy: number, dz: number) => ({
+      x: round(14 * (dx + dy)),
+      y: round(2 + 7 * (dx - dy) - dz),
+    });
+
+    const slotPt = W(0, -0.05, 46 + skimmerOffset);
+    const cardPt = W(0, -0.8, 62 + skimmerOffset);
+    const facePt = W(0.8, -1.3, 46);
+    const tapPt = W(0, 0, 66);
+
+    const keypadRects: string[] = [];
+    for (let row = 0; row < 4; row++) {
+      for (let col = 0; col < 3; col++) {
+        const kx = round(5 + col * 8.8);
+        const ky = round(21 + row * 5.4);
+        const fill =
+          row === 3 && col === 0 ? '#F19A92' : row === 3 && col === 2 ? '#7FD39A' : '#D5DCE3';
+        keypadRects.push(
+          `<rect x="${kx}" y="${ky}" width="6.8" height="3.6" rx="1" fill="${fill}" />`
+        );
+      }
+    }
+
+    const screenText = options.label
+      ? `<text x="18.2" y="12.4" text-anchor="middle" font-size="${options.label.length > 8 ? '4.4' : '5.6'}" font-weight="800" fill="${textFg}">${escapeXml(options.label)}</text>`
+      : '';
+
+    const skimmerCapPt = W(0.92, -1.42, 54);
+    const skimmerMarkup = isSkimmer
+      ? `
+        ${isoRoundedBox({
+          cx: 0,
+          cy: -42,
+          ux: 12.88,
+          uy: 19.88,
+          h: 10,
+          top: '#7A8294',
+          right: '#5F6778',
+          left: '#515868',
+          strokeWidth: 1.4,
+          r: 2,
+        })}
+        <g transform="matrix(1 -0.5 0 1 ${skimmerCapPt.x} ${skimmerCapPt.y})">
+          <rect x="2" y="2" width="35.8" height="6" rx="1.6" fill="none" stroke="#E5484D" stroke-width="1.4" stroke-dasharray="3 2" />
+        </g>
+      `
+      : '';
+
+    const topCardMarkup = isTap
+      ? `<g transform="translate(${tapPt.x} ${tapPt.y})">
+          <circle cx="0" cy="0" r="11" fill="#FFFDF6" stroke="#2F6FB6" stroke-width="1.3" />
+          <path d="M-3.2 -3.4 A4.6 4.6 0 0 1 -3.2 3.4 M0 -5.6 A7.2 7.2 0 0 1 0 5.6 M3.4 -7.2 A9.5 9.5 0 0 1 3.4 7.2"
+            fill="none" stroke="#2F6FB6" stroke-width="1.4" stroke-linecap="round" />
+        </g>`
+      : `<g transform="matrix(1 -0.5 1 0.5 ${slotPt.x} ${slotPt.y})">
+          <rect x="-13" y="-1.6" width="26" height="3.2" rx="1.2" fill="#1D222B" />
+        </g>
+        <g transform="matrix(1 -0.5 0 1 ${cardPt.x} ${cardPt.y})">
+          <rect x="0" y="0" width="22" height="16" rx="2" fill="${options.accent ?? '#3B6FB6'}" stroke="var(--iso-ink)" stroke-width="1.2" />
+          <rect x="3.4" y="3.4" width="6.4" height="5" rx="1.1" fill="#E2AE45" stroke="#8A6114" stroke-width="0.6" />
+        </g>`;
+
+    const inner = `
+      ${groundShadow(32, 16, 'md', 0, 6)}
+      <!-- Warm stone plinth -->
+      ${isoRoundedBox({
+        cx: 0,
+        cy: 2,
+        ux: 14.7,
+        uy: 22.4,
+        h: 5,
+        top: '#E9E3D8',
+        right: '#CFC7B9',
+        left: '#B8AFA0',
+        strokeWidth: 1.35,
+        r: 2,
+      })}
+      <!-- Main slate body -->
+      ${isoRoundedBox({
+        cx: 0,
+        cy: -3,
+        ux: 11.2,
+        uy: 18.2,
+        h: 41,
+        top: '#5A6272',
+        right: '#434A57',
+        left: '#363C47',
+        strokeWidth: 1.55,
+        r: 3,
+      })}
+      ${skimmerMarkup}
+      ${topCardMarkup}
+      <!-- Front screen & 4x3 keypad -->
+      <g transform="matrix(1 -0.5 0 1 ${facePt.x} ${facePt.y})">
+        <rect x="3.5" y="3.5" width="29.4" height="13" rx="2" fill="${screenBg}" stroke="var(--iso-ink)" stroke-width="0.95" />
+        ${screenText}
+        ${keypadRects.join('')}
+      </g>
+    `;
+    return wrapEntity('card-terminal', inner, options);
+  },
+};
+
+export const aiBotAsset: AssetDefinition = {
+  id: 'ai-bot',
+  name: 'AI Bot / Agent',
+  category: 'actors',
+  description:
+    'Hovering cyan-pedestal AI robot with animated visor eyes and hover glow (variants: normal, hijacked).',
+  tags: ['bot', 'ai', 'agent', 'robot', 'automation', 'hijacked', 'autonomous'],
+  bounds: { x: -32, y: -74, width: 64, height: 92 },
+  defaultOptions: { variant: 'normal' },
+  render(options = {}) {
+    const isHijacked = options.variant === 'hijacked';
+    const accent = options.accent ?? (isHijacked ? '#FF4D4D' : '#33E0F5');
+    const floorGlow = isHijacked ? '#FF4D4D' : '#22D3EE';
+    const eyeCls = isHijacked ? 'iso-bot-eyes iso-bot-eyes--bad' : 'iso-bot-eyes';
+    const mouth = isHijacked
+      ? `<path d="M-4 -31 L-2 -32.4 L0 -31 L2 -32.4 L4 -31" fill="none" stroke="${accent}" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round" />`
+      : `<path d="M-3 -31.6 Q0 -30 3 -31.6" fill="none" stroke="${accent}" stroke-width="1.15" stroke-linecap="round" />`;
+
+    const inner = `
+      ${groundShadow(22, 11, 'md', 0, 5)}
+      <g transform="scale(1.15)">
+        <!-- Cyan pedestal -->
+        <path d="M-15 0 V4 A15 7.5 0 0 0 15 4 V0 Z" fill="#168A9C" stroke="var(--iso-ink)" stroke-width="1.3" stroke-linejoin="round" />
+        <ellipse cx="0" cy="0" rx="15" ry="7.5" fill="#22B8CF" stroke="var(--iso-ink)" stroke-width="1.3" />
+        <ellipse cx="0" cy="-0.6" rx="10.5" ry="5" fill="#FFFFFF" opacity="0.22" />
+        <!-- Hover thruster glow -->
+        <ellipse cx="0" cy="-4" rx="11" ry="4" fill="${floorGlow}" opacity="0.45" filter="url(#iso-blur-sm)" />
+        <!-- Hovering robot body -->
+        <g class="iso-float" transform="translate(0 -1)">
+          <!-- Teardrop torso -->
+          <path d="M-8 -9 Q-8 -24 0 -24 Q8 -24 8 -9 Q0 -6 -8 -9 Z" fill="#E6ECF2" stroke="var(--iso-ink)" stroke-width="1.3" />
+          <path d="M3 -23.5 Q8 -22 8 -9 Q5 -7.5 3 -7.4 Z" fill="#C3CED9" opacity="0.8" />
+          <!-- Chest core LED -->
+          <circle cx="0" cy="-15" r="2.4" fill="${accent}" stroke="var(--iso-ink)" stroke-width="0.9" />
+          <!-- Curved arms -->
+          <path d="M-8 -18 Q-13 -16 -12.5 -11 M8 -18 Q13 -16 12.5 -11" fill="none" stroke="var(--iso-ink)" stroke-width="2.6" stroke-linecap="round" />
+          <!-- Antenna -->
+          <path d="M0 -44 V-50" fill="none" stroke="var(--iso-ink)" stroke-width="1.6" stroke-linecap="round" />
+          <circle cx="0" cy="-51.5" r="2.4" fill="${accent}" stroke="var(--iso-ink)" stroke-width="1" />
+          <!-- Head shell & dark visor -->
+          <rect x="-11.5" y="-44.5" width="23" height="19" rx="6" fill="#E6ECF2" stroke="var(--iso-ink)" stroke-width="1.4" />
+          <rect x="-8.6" y="-41.5" width="17.2" height="13" rx="3.6" fill="#10202A" />
+          <!-- Animated visor eyes & expression -->
+          <g class="${eyeCls}">
+            <rect x="-5.4" y="-38" width="3.2" height="5" rx="1.4" fill="${accent}" />
+            <rect x="2.2" y="-38" width="3.2" height="5" rx="1.4" fill="${accent}" />
+          </g>
+          ${mouth}
+        </g>
+      </g>
+    `;
+    return wrapEntity('ai-bot', inner, options);
+  },
+};
+
 export const actorAssets: AssetDefinition[] = [
   personAsset,
   attackerAsset,
   smartphoneAsset,
   laptopAsset,
+  cardTerminalAsset,
+  aiBotAsset,
 ];

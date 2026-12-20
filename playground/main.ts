@@ -12,7 +12,7 @@ import {
   type StageConfig,
 } from '../src';
 
-type ScenarioKey = 'morning' | 'tls' | 'mitm';
+type ScenarioKey = 'morning' | 'tls' | 'mitm' | 'padlock' | 'world';
 
 const SCENARIOS: Record<ScenarioKey, { title: string; config: StageConfig }> = {
   morning: {
@@ -189,6 +189,139 @@ const SCENARIOS: Record<ScenarioKey, { title: string; config: StageConfig }> = {
           dwell: 0.25,
           bounce: true,
           scale: 1.18,
+        },
+      ],
+    },
+  },
+  padlock: {
+    title: 'One-Way Padlock',
+    config: {
+      viewBox: '-360 -150 720 295',
+      entities: [
+        {
+          id: 'alice',
+          assetId: 'person',
+          pos: [-235, 16],
+          pill: { text: 'Alice', icon: 'user', offset: [0, 28] },
+          callout: { text: 'snaps it shut: easy', icon: 'lock', offset: [0, -90] },
+        },
+        {
+          id: 'lock',
+          assetId: 'padlock',
+          pos: [-72, 42],
+          pill: { text: 'her padlock', icon: 'lock', offset: [0, 34] },
+        },
+        {
+          id: 'rig',
+          assetId: 'server-rack',
+          pos: [108, 42],
+          pill: { text: "Eve's computers", icon: 'bolt', offset: [0, 44] },
+        },
+        {
+          id: 'eve',
+          assetId: 'attacker',
+          pos: [248, 8],
+          pill: { text: 'Eve', icon: 'alert', offset: [0, 28] },
+          callout: { text: 'knows how it works', icon: 'globe', offset: [0, -90] },
+        },
+      ],
+      links: [
+        { id: 'p1', from: 'alice', to: 'lock', trimStart: 30, trimEnd: 38, style: 'accent' },
+        { id: 'p2', from: 'eve', to: 'rig', trimStart: 32, trimEnd: 46, style: 'dashed' },
+      ],
+      flows: [
+        {
+          route: ['p1'],
+          packetAsset: 'crypto-key',
+          speed: 95,
+          dwell: 0.4,
+          bounce: true,
+          scale: 0.95,
+        },
+      ],
+    },
+  },
+  world: {
+    title: 'What Breaks the World',
+    config: {
+      viewBox: '-395 -195 790 385',
+      entities: [
+        {
+          id: 'sat',
+          assetId: 'gps-satellite',
+          pos: [-285, -72],
+          pill: { text: 'GPS', icon: 'globe', offset: [0, 26] },
+        },
+        {
+          id: 'bot',
+          assetId: 'ai-bot',
+          pos: [-295, 96],
+          pill: { text: 'the Bot', icon: 'bot', offset: [0, 28] },
+        },
+        {
+          id: 'plant',
+          assetId: 'power-plant',
+          pos: [-125, 118],
+          pill: { text: 'power plant', icon: 'zap', offset: [0, 38] },
+        },
+        {
+          id: 'cloud',
+          assetId: 'server-rack',
+          pos: [-15, -44],
+          pill: { text: 'internet & cloud', icon: 'globe', offset: [0, 42] },
+        },
+        {
+          id: 'miner',
+          assetId: 'bitcoin-miner',
+          pos: [122, 92],
+          pill: { text: 'Bitcoin miner', icon: 'bitcoin', offset: [0, 38] },
+        },
+        {
+          id: 'term',
+          assetId: 'card-terminal',
+          pos: [162, -78],
+          pill: { text: 'card terminal', icon: 'card', offset: [0, -82] },
+        },
+        {
+          id: 'qc',
+          assetId: 'quantum-computer',
+          pos: [305, 36],
+          pill: { text: 'quantum computer', icon: 'atom', offset: [0, 44] },
+        },
+      ],
+      links: [
+        { id: 'w-sat', from: 'sat', to: 'cloud', trimStart: 46, trimEnd: 48, style: 'cut' },
+        { id: 'w-bot', from: 'bot', to: 'cloud', trimStart: 34, trimEnd: 52, style: 'dashed' },
+        { id: 'w-plant', from: 'plant', to: 'cloud', trimStart: 62, trimEnd: 56 },
+        { id: 'w-miner', from: 'cloud', to: 'miner', trimStart: 50, trimEnd: 48 },
+        { id: 'w-term', from: 'cloud', to: 'term', trimStart: 48, trimEnd: 42, style: 'accent' },
+        { id: 'w-qc', from: 'qc', to: 'term', trimStart: 54, trimEnd: 44, style: 'dashed' },
+      ],
+      flows: [
+        {
+          route: ['w-plant'],
+          packetAsset: 'packet-faulty-update',
+          speed: 90,
+          dwell: 0.25,
+          bounce: true,
+          scale: 1.05,
+        },
+        {
+          route: ['w-bot'],
+          packetAsset: 'packet-malware',
+          speed: 110,
+          dwell: 0.25,
+          bounce: false,
+          delay: 0.4,
+          scale: 1.05,
+        },
+        {
+          route: ['w-term'],
+          packetAsset: 'envelope-encrypted',
+          speed: 105,
+          dwell: 0.2,
+          bounce: true,
+          scale: 1.1,
         },
       ],
     },

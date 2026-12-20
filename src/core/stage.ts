@@ -102,13 +102,14 @@ export class IsoStage {
           style === 'dashed' ? 'iso-link--dashed' : '',
           style === 'accent' ? 'iso-link--accent' : '',
           style === 'muted' ? 'iso-link--muted' : '',
+          style === 'cut' ? 'iso-link--cut' : '',
           link.animated ? 'iso-link--animated' : '',
         ]
           .filter(Boolean)
           .join(' ');
 
         const marker =
-          link.arrow === false
+          link.arrow === false || style === 'cut'
             ? ''
             : style === 'accent'
               ? ' marker-end="url(#iso-arrow-accent)"'

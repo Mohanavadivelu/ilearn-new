@@ -3,6 +3,7 @@ import {
   isoBox,
   isoBoxVertices,
   isoCylinder,
+  isoRoundedBox,
   wrapEntity,
 } from '../core/primitives';
 import { pts, round } from '../core/iso';
@@ -168,9 +169,284 @@ export const bankBuildingAsset: AssetDefinition = {
   },
 };
 
+export const powerPlantAsset: AssetDefinition = {
+  id: 'power-plant',
+  name: 'Power Plant',
+  category: 'cloud',
+  description:
+    'Isometric power station with cooling tower, rising steam puffs, exhaust stack, and generator hall (variants: running, off).',
+  tags: ['power', 'plant', 'energy', 'grid', 'utility', 'infrastructure', 'scada', 'ics'],
+  bounds: { x: -58, y: -96, width: 126, height: 128 },
+  defaultOptions: { variant: 'running' },
+  render(options = {}) {
+    const isOff = options.variant === 'off';
+    const ox = -0.5;
+    const oy = -0.8;
+    const P = (dx: number, dy: number, dz: number) => ({
+      x: round(14 * (dx + ox + dy + oy)),
+      y: round(4 + 7 * (dx + ox - (dy + oy)) - dz),
+    });
+
+    const hallCenter = P(0.9, 2.25, 0);
+    const hallFace = P(2.2, 0.9, 26);
+    const stackBase = P(0.8, 3.0, 26);
+    const tower = P(0, -0.6, 0);
+    const r = tower.x;
+    const i = tower.y;
+
+    const winFill = isOff ? '#3A4250' : '#FFD66B';
+    const windows = [7, 18, 29]
+      .map(
+        (wx) =>
+          `<rect x="${wx}" y="8" width="6" height="8" rx="1" fill="${winFill}" stroke="var(--iso-ink)" stroke-width="0.95" />`
+      )
+      .join('');
+
+    const steam = isOff
+      ? ''
+      : [0, 1, 2]
+          .map(
+            (k) =>
+              `<circle class="iso-steam" style="animation-delay:${(k * 0.9).toFixed(1)}s" cx="${round(r - 4 + k * 5)}" cy="${round(i - 84)}" r="${9 + k * 2}" fill="#FFFFFF" stroke="#C9D2DC" stroke-width="1.2" />`
+          )
+          .join('');
+
+    const inner = `
+      ${groundShadow(54, 27, 'lg', 2, 10)}
+      <!-- Stucco generator hall -->
+      ${isoRoundedBox({
+        cx: hallCenter.x,
+        cy: hallCenter.y,
+        ux: 18.2,
+        uy: 18.9,
+        h: 26,
+        top: '#F4EEE5',
+        right: '#E3D9CB',
+        left: '#D2C6B5',
+        strokeWidth: 1.55,
+        r: 2,
+      })}
+      <g transform="matrix(1 -0.5 0 1 ${hallFace.x} ${hallFace.y})">
+        ${windows}
+      </g>
+      <!-- Tall exhaust smokestack -->
+      ${isoCylinder({
+        cx: stackBase.x,
+        cy: stackBase.y,
+        rx: 8.9,
+        ry: 4.45,
+        h: 36,
+        side: '#C9C2B6',
+        top: '#8D857A',
+        strokeWidth: 1.4,
+      })}
+      <!-- Hyperboloid cooling tower -->
+      <path d="M ${round(r - 26)} ${i} C ${round(r - 15)} ${round(i - 34)} ${round(r - 15)} ${round(i - 52)} ${round(r - 19)} ${round(i - 74)} L ${round(r + 19)} ${round(i - 74)} C ${round(r + 15)} ${round(i - 52)} ${round(r + 15)} ${round(i - 34)} ${round(r + 26)} ${i} A 26 13 0 0 1 ${round(r - 26)} ${i} Z"
+        fill="#DCD6CC" />
+      <path d="M ${round(r + 5)} ${round(i - 74)} L ${round(r + 19)} ${round(i - 74)} C ${round(r + 15)} ${round(i - 52)} ${round(r + 15)} ${round(i - 34)} ${round(r + 26)} ${i} A 26 13 0 0 1 ${round(r + 8)} ${round(i + 12.5)} C ${round(r + 9)} ${round(i - 30)} ${round(r + 8)} ${round(i - 55)} ${round(r + 5)} ${round(i - 74)} Z"
+        fill="#BEB7AB" opacity="0.75" />
+      <path d="M ${round(r - 22)} ${round(i - 14)} Q ${r} ${round(i - 4)} ${round(r + 22)} ${round(i - 14)}"
+        fill="none" stroke="#C9C2B6" stroke-width="2" />
+      <path d="M ${round(r - 26)} ${i} C ${round(r - 15)} ${round(i - 34)} ${round(r - 15)} ${round(i - 52)} ${round(r - 19)} ${round(i - 74)} M ${round(r + 19)} ${round(i - 74)} C ${round(r + 15)} ${round(i - 52)} ${round(r + 15)} ${round(i - 34)} ${round(r + 26)} ${i} A 26 13 0 0 1 ${round(r - 26)} ${i}"
+        fill="none" stroke="var(--iso-ink)" stroke-width="1.65" stroke-linejoin="round" />
+      <ellipse cx="${r}" cy="${round(i - 74)}" rx="19" ry="7" fill="#6E675D" stroke="var(--iso-ink)" stroke-width="1.65" />
+      <!-- Animated steam puffs -->
+      ${steam}
+    `;
+    return wrapEntity('power-plant', inner, options);
+  },
+};
+
+export const bitcoinMinerAsset: AssetDefinition = {
+  id: 'bitcoin-miner',
+  name: 'Bitcoin Miner',
+  category: 'cloud',
+  description:
+    'Isometric ASIC cryptocurrency miner with pulsing thermal glow, dual spinning cooling fans, and LEDs (variants: running, off).',
+  tags: ['bitcoin', 'miner', 'asic', 'crypto', 'blockchain', 'hash', 'compute', 'pow'],
+  bounds: { x: -48, y: -52, width: 96, height: 82 },
+  defaultOptions: { variant: 'running' },
+  render(options = {}) {
+    const isOff = options.variant === 'off';
+    const v = isoBoxVertices(0, 2, 18.2, 25.2, 28);
+    const spinCls = isOff ? '' : ' class="iso-spin"';
+    const glow = isOff
+      ? ''
+      : `<ellipse class="iso-qglow" cx="0" cy="-10" rx="34" ry="18" fill="${options.accent ?? '#F2A93B'}" opacity="0.35" filter="url(#iso-soft-glow)" />`;
+
+    const fan = (fx: number, fy: number) => `
+      <g transform="translate(${fx} ${fy})">
+        <circle r="9" fill="#1D222B" stroke="var(--iso-ink)" stroke-width="1.05" />
+        <g${spinCls}>
+          <path d="M0,0 L0,-7 A7,7 0 0 1 5,-5 Z M0,0 L6.5,2.5 A7,7 0 0 1 3,6.3 Z M0,0 L-6.5,3 A7,7 0 0 1 -6.2,-3.2 Z" fill="#8994A1" />
+        </g>
+        <circle r="2" fill="#A7B2BE" />
+      </g>
+    `;
+
+    const inner = `
+      ${groundShadow(40, 20, 'lg', 0, 8)}
+      ${glow}
+      ${isoRoundedBox({
+        cx: 0,
+        cy: 2,
+        ux: 18.2,
+        uy: 25.2,
+        h: 28,
+        top: '#3B4252',
+        right: '#2E3440',
+        left: '#252A33',
+        strokeWidth: 1.65,
+        r: 2,
+      })}
+      <!-- Dual cooling fans on front-right face -->
+      <g transform="matrix(1 -0.5 0 1 ${v.St.x} ${v.St.y})">
+        ${fan(15.12, 14)}
+        ${fan(36.29, 14)}
+      </g>
+      <!-- Status LEDs on left face -->
+      <g transform="matrix(1 0.5 0 1 ${v.Wt.x} ${v.Wt.y})">
+        <circle class="${isOff ? '' : 'iso-led'}" cx="8" cy="7" r="1.6" fill="${isOff ? '#4A5262' : '#3FD07A'}" />
+        <circle class="${isOff ? '' : 'iso-led'}" style="animation-delay:0.4s" cx="13" cy="7" r="1.6" fill="${isOff ? '#4A5262' : '#F2A93B'}" />
+      </g>
+    `;
+    return wrapEntity('bitcoin-miner', inner, options);
+  },
+};
+
+export const quantumComputerAsset: AssetDefinition = {
+  id: 'quantum-computer',
+  name: 'Quantum Computer',
+  category: 'cloud',
+  description:
+    'Isometric dilution refrigerator chandelier with tiered gold cooling plates, coax lines, glowing QPU core, and glass cryostat (variants: active, idle).',
+  tags: ['quantum', 'qpu', 'chandelier', 'qubit', 'shor', 'grover', 'post-quantum', 'cryostat'],
+  bounds: { x: -52, y: -134, width: 104, height: 162 },
+  defaultOptions: { variant: 'active' },
+  render(options = {}) {
+    const isIdle = options.variant === 'idle';
+    const Vk = Math.SQRT2 * 14;
+    const o = 2; // base ground Y
+    const u = round(Vk * 2.6);
+    const d = round(u / 2);
+    const f = o - 6;
+    const p = o - 140;
+    const glowColor = options.accent ?? '#8B5CF6';
+
+    const tiers: Array<[number, number, number]> = [
+      [0.8, 34, 41],
+      [1.15, 55, 63],
+      [1.5, 78, 87],
+      [1.9, 102, 111],
+    ];
+    const nextZ = [55, 78, 102, 124];
+    const angles = [35, 62, 90, 118, 145];
+
+    const tierMarkup = tiers
+      .map(([rUnits, z0, z1], idx) => {
+        const rx = round(Vk * rUnits);
+        const ry = round(rx / 2);
+        const rods = angles
+          .map((deg, ai) => {
+            const rad = (deg * Math.PI) / 180;
+            const x = round(rx * 0.78 * Math.cos(rad));
+            const yOff = round(ry * 0.78 * Math.sin(rad));
+            const y1 = round(o - z1 + yOff);
+            const y2 = round(o - nextZ[idx] + yOff);
+            const isPost = ai === 0 || ai === 2 || ai === 4;
+            return `<line x1="${x}" y1="${y1}" x2="${x}" y2="${y2}" stroke="${isPost ? '#B98322' : '#8E8A84'}" stroke-width="${isPost ? '2' : '1.2'}" stroke-linecap="round" />`;
+          })
+          .join('');
+        return `
+          ${isoCylinder({
+            cx: 0,
+            cy: round(o - z0),
+            rx,
+            ry,
+            h: z1 - z0,
+            side: '#E2AE45',
+            top: '#F6D27A',
+            strokeWidth: 1.4,
+          })}
+          ${rods}
+        `;
+      })
+      .join('');
+
+    const qpuGlow = isIdle
+      ? ''
+      : `<ellipse class="iso-qglow" cx="0" cy="${o - 26}" rx="20" ry="12" fill="${glowColor}" opacity="0.55" filter="url(#iso-soft-glow)" />`;
+
+    const inner = `
+      <g transform="scale(0.78)">
+        ${groundShadow(60, 30, 'lg', 0, 8)}
+        <!-- Dark base platform -->
+        ${isoCylinder({
+          cx: 0,
+          cy: o,
+          rx: round(Vk * 2.9),
+          ry: round(Vk * 1.45),
+          h: 6,
+          side: '#3B4252',
+          top: '#4C5568',
+          strokeWidth: 1.4,
+        })}
+        <!-- Translucent glass cryostat back half -->
+        <path d="M ${-u} ${p} V ${f} A ${u} ${d} 0 0 0 ${u} ${f} V ${p} A ${u} ${d} 0 0 0 ${-u} ${p} Z"
+          fill="#C9D9F2" fill-opacity="0.16" />
+        <path d="M ${-u} ${f} A ${u} ${d} 0 0 1 ${u} ${f}"
+          fill="none" stroke="#7FA6D8" stroke-opacity="0.45" stroke-width="1" />
+        <!-- Quantum core glow -->
+        ${qpuGlow}
+        <!-- QPU chip canister & qubit dot -->
+        ${isoCylinder({
+          cx: 0,
+          cy: o - 20,
+          rx: round(Vk * 0.4),
+          ry: round(Vk * 0.2),
+          h: 14,
+          side: '#C8923A',
+          top: '#F2C14E',
+          strokeWidth: 1.4,
+        })}
+        <circle cx="0" cy="${o - 20}" r="3.6" fill="${isIdle ? '#6E675D' : '#C4B5FD'}" stroke="var(--iso-ink)" stroke-width="1" />
+        <!-- 4 Tiered gold cooling plates & vertical coax rods -->
+        ${tierMarkup}
+        <!-- Top flange plate -->
+        ${isoCylinder({
+          cx: 0,
+          cy: o - 124,
+          rx: round(Vk * 2.2),
+          ry: round(Vk * 1.1),
+          h: 8,
+          side: '#C8923A',
+          top: '#F2C14E',
+          strokeWidth: 1.4,
+        })}
+        <!-- Translucent glass cryostat front half & specular streaks -->
+        <path d="M ${-u} ${p} A ${u} ${d} 0 0 0 ${u} ${p} V ${f} A ${u} ${d} 0 0 1 ${-u} ${f} Z"
+          fill="#E6EEFA" fill-opacity="0.14" />
+        <path d="M ${-u} ${p} V ${f} A ${u} ${d} 0 0 0 ${u} ${f} V ${p}"
+          fill="none" stroke="#7FA6D8" stroke-opacity="0.7" stroke-width="1.35" />
+        <line x1="${round(-0.72 * u)}" y1="${p + 16}" x2="${round(-0.72 * u)}" y2="${f - 4}" stroke="#FFFFFF" stroke-opacity="0.5" stroke-width="3.2" stroke-linecap="round" />
+        <line x1="${round(-0.55 * u)}" y1="${p + 22}" x2="${round(-0.55 * u)}" y2="${f - 30}" stroke="#FFFFFF" stroke-opacity="0.35" stroke-width="1.4" stroke-linecap="round" />
+        <line x1="${round(0.8 * u)}" y1="${p + 20}" x2="${round(0.8 * u)}" y2="${f - 12}" stroke="#FFFFFF" stroke-opacity="0.25" stroke-width="1.6" stroke-linecap="round" />
+        <!-- Glass top lid -->
+        <ellipse cx="0" cy="${p}" rx="${u}" ry="${d}" fill="#E6EEFA" fill-opacity="0.16" stroke="#7FA6D8" stroke-opacity="0.8" stroke-width="1.5" />
+        <path d="M ${round(-0.5 * u)} ${round(p - 0.45 * d)} Q ${round(-0.1 * u)} ${round(p - 0.8 * d)} ${round(0.35 * u)} ${round(p - 0.62 * d)}"
+          fill="none" stroke="#FFFFFF" stroke-opacity="0.55" stroke-width="2" stroke-linecap="round" />
+      </g>
+    `;
+    return wrapEntity('quantum-computer', inner, options);
+  },
+};
+
 export const cloudAssets: AssetDefinition[] = [
   serverRackAsset,
   cloudClusterAsset,
   databaseAsset,
   bankBuildingAsset,
+  powerPlantAsset,
+  bitcoinMinerAsset,
+  quantumComputerAsset,
 ];

@@ -39,16 +39,41 @@ export const statusBadgeAsset: AssetDefinition = {
   id: 'status-badge',
   name: 'Status Badge',
   category: 'annotations',
-  description: 'Compact circular icon badge for link annotations (verified, encrypted, alert).',
-  tags: ['badge', 'status', 'check', 'alert', 'lock', 'annotation'],
+  description:
+    'Compact circular link badge (variants: default icon, closed green lock, pq violet shield, broken red slashed lock).',
+  tags: ['badge', 'status', 'check', 'alert', 'lock', 'pq', 'broken', 'annotation'],
   bounds: { x: -16, y: -16, width: 32, height: 32 },
-  defaultOptions: { icon: 'check' },
+  defaultOptions: { icon: 'check', variant: 'default' },
   render(options = {}) {
-    const icon = options.icon ?? 'check';
+    const variant = (options.variant ?? 'default') as 'default' | 'closed' | 'pq' | 'broken';
+    let bg = 'var(--iso-pill-bg)';
+    let glyph = miniIcon(options.icon ?? 'check', 0, 0, 1);
+
+    if (variant === 'closed') {
+      bg = '#dcefd2';
+      glyph = `<g stroke="#24521c" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none">
+        <path d="M-2.6 -0.8 V-3.2 A2.6 2.6 0 0 1 2.6 -3.2 V-0.8" />
+        <rect x="-4.4" y="-0.8" width="8.8" height="6.2" rx="1.3" />
+      </g>`;
+    } else if (variant === 'pq') {
+      bg = '#e7ddf5';
+      glyph = `<g stroke="#47306f" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" fill="none">
+        <path d="M0 -5.6 L4.8 -3.6 V0.6 C4.8 3.6 2.5 5.2 0 6.1 C-2.5 5.2 -4.8 3.6 -4.8 0.6 V-3.6 Z" />
+        <path d="M-2.1 0.4 L-0.5 2 L2.4 -1.3" />
+      </g>`;
+    } else if (variant === 'broken') {
+      bg = '#f8d5cf';
+      glyph = `<g stroke="#8f2a22" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" fill="none">
+        <path d="M-2.6 -0.8 V-3.2 A2.6 2.6 0 0 1 2.2 -4.4" />
+        <rect x="-4.4" y="-0.8" width="8.8" height="6.2" rx="1.3" />
+        <path d="M-5.8 6.4 L5.8 -6.4" stroke-width="1.95" />
+      </g>`;
+    }
+
     const inner = `
-      <circle cx="0" cy="1.5" r="11" fill="var(--iso-pill-shadow)" />
-      <circle cx="0" cy="0" r="11" fill="var(--iso-pill-bg)" stroke="var(--iso-ink)" stroke-width="1.65" />
-      ${miniIcon(icon, 0, 0, 1)}
+      <circle cx="0" cy="1.8" r="11" fill="var(--iso-pill-shadow)" />
+      <circle cx="0" cy="0" r="11" fill="${bg}" stroke="var(--iso-ink)" stroke-width="1.6" />
+      ${glyph}
     `;
     return wrapEntity('status-badge', inner, options);
   },

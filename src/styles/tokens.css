@@ -141,3 +141,9 @@
   stroke: var(--iso-muted);
   opacity: 0.55;
 }
+
+.iso-link--cut {
+  stroke: var(--iso-red);
+  stroke-width: 2px;
+  stroke-dasharray: 7 6;
+}

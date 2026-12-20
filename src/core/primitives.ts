@@ -67,6 +67,106 @@ export function isoBox(opts: IsoBoxOptions): string {
 </g>`;
 }
 
+export interface IsoRoundedBoxOptions extends IsoBoxOptions {
+  /** Corner rounding radius along outer silhouette (default: 2.4) */
+  r?: number;
+  /** Optional subtle specular corner highlight color at the front-top vertex St */
+  bevel?: string;
+}
+
+/**
+ * Renders a rounded isometric quad/polygon path with quadratic Bezier corners.
+ */
+export function roundedPolygonPath(points: IsoPoint[], radius = 2): string {
+  const n = points.length;
+  const segs: string[] = [];
+  for (let i = 0; i < n; i++) {
+    const prev = points[(i + n - 1) % n];
+    const curr = points[i];
+    const next = points[(i + 1) % n];
+    const len1 = Math.hypot(prev.x - curr.x, prev.y - curr.y) || 1;
+    const len2 = Math.hypot(next.x - curr.x, next.y - curr.y) || 1;
+    const r1 = Math.min(radius, len1 * 0.45);
+    const r2 = Math.min(radius, len2 * 0.45);
+    const ax = round(curr.x + ((prev.x - curr.x) / len1) * r1);
+    const ay = round(curr.y + ((prev.y - curr.y) / len1) * r1);
+    const bx = round(curr.x + ((next.x - curr.x) / len2) * r2);
+    const by = round(curr.y + ((next.y - curr.y) / len2) * r2);
+    segs.push(i === 0 ? `M ${ax} ${ay}` : `L ${ax} ${ay}`);
+    segs.push(`Q ${curr.x} ${curr.y} ${bx} ${by}`);
+  }
+  segs.push('Z');
+  return segs.join(' ');
+}
+
+/**
+ * Renders a cel-shaded 3-face rounded isometric box with a single outer silhouette stroke
+ * and seam-free De Casteljau split corners (no clipPath IDs required).
+ */
+export function isoRoundedBox(opts: IsoRoundedBoxOptions): string {
+  const {
+    cx = 0,
+    cy = 0,
+    ux,
+    uy,
+    h,
+    top = 'var(--iso-slab-top)',
+    left = 'var(--iso-slab-left)',
+    right = 'var(--iso-slab-right)',
+    stroke = 'var(--iso-ink)',
+    strokeWidth = 1.6,
+    r = 2.4,
+    bevel,
+  } = opts;
+
+  const v = isoBoxVertices(cx, cy, ux, uy, h);
+  const outerPts: IsoPoint[] = [v.Wt, v.Nt, v.Et, v.E, v.S, v.W];
+
+  const corners = outerPts.map((curr, i) => {
+    const prev = outerPts[(i + outerPts.length - 1) % outerPts.length];
+    const next = outerPts[(i + 1) % outerPts.length];
+    const len1 = Math.hypot(prev.x - curr.x, prev.y - curr.y) || 1;
+    const len2 = Math.hypot(next.x - curr.x, next.y - curr.y) || 1;
+    const r1 = Math.min(r, len1 * 0.45);
+    const r2 = Math.min(r, len2 * 0.45);
+    const a: IsoPoint = {
+      x: round(curr.x + ((prev.x - curr.x) / len1) * r1),
+      y: round(curr.y + ((prev.y - curr.y) / len1) * r1),
+    };
+    const b: IsoPoint = {
+      x: round(curr.x + ((next.x - curr.x) / len2) * r2),
+      y: round(curr.y + ((next.y - curr.y) / len2) * r2),
+    };
+    const c1: IsoPoint = { x: round((a.x + curr.x) / 2), y: round((a.y + curr.y) / 2) };
+    const c2: IsoPoint = { x: round((curr.x + b.x) / 2), y: round((curr.y + b.y) / 2) };
+    const m: IsoPoint = {
+      x: round(0.25 * a.x + 0.5 * curr.x + 0.25 * b.x),
+      y: round(0.25 * a.y + 0.5 * curr.y + 0.25 * b.y),
+    };
+    return { curr, a, b, c1, c2, m };
+  });
+
+  const [cWt, cNt, cEt, cE, cS, cW] = corners;
+  const { St } = v;
+
+  const topPath = `M ${St.x} ${St.y} L ${cWt.m.x} ${cWt.m.y} Q ${cWt.c2.x} ${cWt.c2.y} ${cWt.b.x} ${cWt.b.y} L ${cNt.a.x} ${cNt.a.y} Q ${cNt.curr.x} ${cNt.curr.y} ${cNt.b.x} ${cNt.b.y} L ${cEt.a.x} ${cEt.a.y} Q ${cEt.c1.x} ${cEt.c1.y} ${cEt.m.x} ${cEt.m.y} Z`;
+  const rightPath = `M ${St.x} ${St.y} L ${cEt.m.x} ${cEt.m.y} Q ${cEt.c2.x} ${cEt.c2.y} ${cEt.b.x} ${cEt.b.y} L ${cE.a.x} ${cE.a.y} Q ${cE.curr.x} ${cE.curr.y} ${cE.b.x} ${cE.b.y} L ${cS.a.x} ${cS.a.y} Q ${cS.c1.x} ${cS.c1.y} ${cS.m.x} ${cS.m.y} Z`;
+  const leftPath = `M ${St.x} ${St.y} L ${cS.m.x} ${cS.m.y} Q ${cS.c2.x} ${cS.c2.y} ${cS.b.x} ${cS.b.y} L ${cW.a.x} ${cW.a.y} Q ${cW.curr.x} ${cW.curr.y} ${cW.b.x} ${cW.b.y} L ${cWt.a.x} ${cWt.a.y} Q ${cWt.c1.x} ${cWt.c1.y} ${cWt.m.x} ${cWt.m.y} Z`;
+  const outlinePath = `M ${cWt.b.x} ${cWt.b.y} L ${cNt.a.x} ${cNt.a.y} Q ${cNt.curr.x} ${cNt.curr.y} ${cNt.b.x} ${cNt.b.y} L ${cEt.a.x} ${cEt.a.y} Q ${cEt.curr.x} ${cEt.curr.y} ${cEt.b.x} ${cEt.b.y} L ${cE.a.x} ${cE.a.y} Q ${cE.curr.x} ${cE.curr.y} ${cE.b.x} ${cE.b.y} L ${cS.a.x} ${cS.a.y} Q ${cS.curr.x} ${cS.curr.y} ${cS.b.x} ${cS.b.y} L ${cW.a.x} ${cW.a.y} Q ${cW.curr.x} ${cW.curr.y} ${cW.b.x} ${cW.b.y} L ${cWt.a.x} ${cWt.a.y} Q ${cWt.curr.x} ${cWt.curr.y} ${cWt.b.x} ${cWt.b.y} Z`;
+
+  const bevelMarkup = bevel
+    ? `<path d="M ${round(St.x - 2.2)} ${round(St.y - 1.1)} Q ${St.x} ${round(St.y + 0.15)} ${round(St.x + 2.2)} ${round(St.y - 1.1)} Q ${round(St.x + 0.18)} ${round(St.y + 0.6)} ${St.x} ${round(St.y + 2.5)} Q ${round(St.x - 0.18)} ${round(St.y + 0.6)} ${round(St.x - 2.2)} ${round(St.y - 1.1)} Z" fill="${bevel}" opacity="0.7" />`
+    : '';
+
+  return `<g class="iso-rounded-box">
+  <path d="${leftPath}" fill="${left}" />
+  <path d="${rightPath}" fill="${right}" />
+  <path d="${topPath}" fill="${top}" />
+  ${bevelMarkup}
+  <path d="${outlinePath}" fill="none" stroke="${stroke}" stroke-width="${strokeWidth}" stroke-linejoin="round" />
+</g>`;
+}
+
 export interface IsoCylinderOptions {
   cx?: number;
   cy?: number;
@@ -252,6 +352,17 @@ export function miniIcon(
     alert: `<polygon points="0,-5.2 5.2,4.4 -5.2,4.4" fill="none" stroke="var(--iso-red)" stroke-width="1.5" stroke-linejoin="round" />
       <line x1="0" y1="-1.8" x2="0" y2="1.2" stroke="var(--iso-red)" stroke-width="1.5" stroke-linecap="round" />
       <circle cx="0" cy="2.9" r="0.7" fill="var(--iso-red)" />`,
+    card: `<rect x="-5.2" y="-3.8" width="10.4" height="7.6" rx="1.4" fill="none" stroke="var(--iso-ink)" stroke-width="1.45" />
+      <line x1="-5.2" y1="-1" x2="5.2" y2="-1" stroke="var(--iso-ink)" stroke-width="1.4" />`,
+    zap: `<polygon points="1,-5.8 -4.2,0.8 0,0.8 -1,5.8 4.2,-0.8 0,-0.8" fill="none" stroke="var(--iso-ink)" stroke-width="1.35" stroke-linejoin="round" />`,
+    atom: `<ellipse cx="0" cy="0" rx="5.2" ry="2.2" transform="rotate(30)" fill="none" stroke="var(--iso-ink)" stroke-width="1.25" />
+      <ellipse cx="0" cy="0" rx="5.2" ry="2.2" transform="rotate(-30)" fill="none" stroke="var(--iso-ink)" stroke-width="1.25" />
+      <circle cx="0" cy="0" r="1.25" fill="var(--iso-ink)" />`,
+    bot: `<line x1="0" y1="-5.5" x2="0" y2="-3.4" stroke="var(--iso-ink)" stroke-width="1.35" stroke-linecap="round" />
+      <rect x="-4.8" y="-3.2" width="9.6" height="7.4" rx="2.2" fill="none" stroke="var(--iso-ink)" stroke-width="1.4" />
+      <circle cx="-1.9" cy="0.4" r="0.9" fill="var(--iso-ink)" />
+      <circle cx="1.9" cy="0.4" r="0.9" fill="var(--iso-ink)" />`,
+    bitcoin: `<path d="M-2.2 -5 V5 M0.4 -5 V5 M-3.2 -3.4 H1 C2.6 -3.4 2.6 -0.2 1 -0.2 H-2.2 M-2.2 -0.2 H1.4 C3.1 -0.2 3.1 3.4 1.4 3.4 H-3.2" fill="none" stroke="var(--iso-ink)" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" />`,
   };
 
   return `<g transform="translate(${round(cx)} ${round(cy)}) scale(${scale})">${icons[name]}</g>`;

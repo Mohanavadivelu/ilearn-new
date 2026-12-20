@@ -22,9 +22,26 @@ export interface AssetRenderOptions {
   /** Optional label text embedded in the asset (e.g., Carrier slab or Pill label) */
   label?: string;
   /** Optional small icon name for labels/bubbles */
-  icon?: 'phone' | 'user' | 'signal' | 'globe' | 'bank' | 'lock' | 'shield' | 'bolt' | 'check' | 'alert';
+  icon?:
+    | 'phone'
+    | 'user'
+    | 'signal'
+    | 'globe'
+    | 'bank'
+    | 'lock'
+    | 'shield'
+    | 'bolt'
+    | 'check'
+    | 'alert'
+    | 'card'
+    | 'zap'
+    | 'atom'
+    | 'bot'
+    | 'bitcoin';
   /** Toggle CSS animations (default: true) */
   animated?: boolean;
+  /** Optional asset-specific visual variant (e.g. padlock: 'closed' | 'open' | 'broken' | 'pq') */
+  variant?: string;
   /** Additional SVG class names */
   className?: string;
   /** Uniform scale multiplier (default: 1) */
@@ -85,7 +102,7 @@ export interface StageLinkConfig {
   trimEnd?: number;
   /** Optional vertical/curve offset in pixels */
   curve?: number;
-  style?: 'solid' | 'dashed' | 'accent' | 'muted';
+  style?: 'solid' | 'dashed' | 'accent' | 'muted' | 'cut';
   animated?: boolean;
   arrow?: boolean;
 }

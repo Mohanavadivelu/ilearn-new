@@ -26,7 +26,47 @@
 
 @keyframes iso-float {
   0%, 100% { transform: translateY(0px); }
-  50% { transform: translateY(-2.5px); }
+  50% { transform: translateY(-3px); }
+}
+
+@keyframes iso-steam {
+  0% {
+    opacity: 0;
+    transform: translateY(6px) scale(0.5);
+  }
+  25% {
+    opacity: 0.92;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-26px) scale(1.4);
+  }
+}
+
+@keyframes iso-spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+@keyframes iso-qglow {
+  0%, 100% {
+    opacity: 0.25;
+    transform: scale(0.9);
+  }
+  50% {
+    opacity: 0.7;
+    transform: scale(1.08);
+  }
+}
+
+@keyframes iso-bot-blink {
+  0%, 92%, 100% { transform: scaleY(1); }
+  95% { transform: scaleY(0.1); }
+}
+
+@keyframes iso-bot-bad {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.45; }
 }
 
 @keyframes iso-dash-flow {
@@ -65,7 +105,36 @@
 }
 
 .iso-float {
-  animation: iso-float 2.8s ease-in-out infinite;
+  animation: iso-float 3.2s ease-in-out infinite;
+}
+
+.iso-steam {
+  transform-box: fill-box;
+  transform-origin: 50% center;
+  opacity: 0;
+  animation: iso-steam 2.7s ease-out infinite;
+}
+
+.iso-spin {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: iso-spin 0.9s linear infinite;
+}
+
+.iso-qglow {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: iso-qglow 3s ease-in-out infinite;
+}
+
+.iso-bot-eyes {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: iso-bot-blink 4.2s ease infinite;
+}
+
+.iso-bot-eyes--bad {
+  animation: iso-bot-bad 0.9s steps(2, jump-none) infinite;
 }
 
 .iso-link--animated {
@@ -96,7 +165,21 @@
 .iso-ent--muted .iso-blink,
 .iso-ent--muted .iso-led,
 .iso-ent--muted .iso-radio-arc,
-.iso-ent--muted .iso-pulse-ring {
+.iso-ent--muted .iso-pulse-ring,
+.iso-ent--muted .iso-float,
+.iso-ent--muted .iso-steam,
+.iso-ent--muted .iso-spin,
+.iso-ent--muted .iso-qglow,
+.iso-ent--muted .iso-bot-eyes,
+.iso-ent--static .iso-blink,
+.iso-ent--static .iso-led,
+.iso-ent--static .iso-radio-arc,
+.iso-ent--static .iso-pulse-ring,
+.iso-ent--static .iso-float,
+.iso-ent--static .iso-steam,
+.iso-ent--static .iso-spin,
+.iso-ent--static .iso-qglow,
+.iso-ent--static .iso-bot-eyes {
   animation-play-state: paused;
 }
 
@@ -120,6 +203,10 @@
   .iso-radio-arc,
   .iso-pulse-ring,
   .iso-float,
+  .iso-steam,
+  .iso-spin,
+  .iso-qglow,
+  .iso-bot-eyes,
   .iso-link--animated {
     animation: none !important;
   }

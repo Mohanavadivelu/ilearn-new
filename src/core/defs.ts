@@ -85,6 +85,9 @@ export function getSharedDefs(): string {
   <filter id="iso-blur-lg" x="-60%" y="-60%" width="220%" height="220%">
     <feGaussianBlur stdDeviation="6.5" />
   </filter>
+  <filter id="iso-soft-glow" x="-50%" y="-50%" width="200%" height="200%">
+    <feGaussianBlur stdDeviation="8.5" />
+  </filter>
 
   <filter id="iso-glow" x="-35%" y="-35%" width="170%" height="170%">
     <feDropShadow dx="0" dy="0" stdDeviation="4.5" flood-color="#1d9a86" flood-opacity="0.55" />

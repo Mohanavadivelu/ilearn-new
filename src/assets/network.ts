@@ -3,10 +3,13 @@ import {
   groundShadow,
   isoBox,
   isoBoxVertices,
+  isoCylinder,
+  isoRoundedBox,
   isoSlab,
+  roundedPolygonPath,
   wrapEntity,
 } from '../core/primitives';
-import type { AssetDefinition } from '../core/types';
+import type { AssetDefinition, IsoPoint } from '../core/types';
 
 export const cellTowerAsset: AssetDefinition = {
   id: 'cell-tower',
@@ -242,6 +245,79 @@ export const dnsServerAsset: AssetDefinition = {
   },
 };
 
+export const gpsSatelliteAsset: AssetDefinition = {
+  id: 'gps-satellite',
+  name: 'GPS Satellite',
+  category: 'network',
+  description: 'Floating golden isometric GPS satellite with dual blue solar wings, mast, and dish.',
+  tags: ['gps', 'satellite', 'timing', 'space', 'signal', 'orbit', 'wireless'],
+  bounds: { x: -58, y: -72, width: 116, height: 94 },
+  render(options = {}) {
+    const W = (dx: number, dy: number, dz: number): IsoPoint => ({
+      x: round(14 * (dx + dy)),
+      y: round(7 * (dx - dy) - dz),
+    });
+
+    const renderWing = (yStart: number, yEnd: number) => {
+      const z = 46;
+      const quad = [
+        W(-0.55, yStart, z),
+        W(-0.55, yEnd, z),
+        W(0.55, yEnd, z),
+        W(0.55, yStart, z),
+      ];
+      const crossLines = [0.25, 0.5, 0.75]
+        .map((t) => {
+          const yy = yStart + (yEnd - yStart) * t;
+          const a = W(-0.55, yy, z);
+          const b = W(0.55, yy, z);
+          return `<line x1="${a.x}" y1="${a.y}" x2="${b.x}" y2="${b.y}" stroke="#9CC3F0" stroke-width="0.85" />`;
+        })
+        .join('');
+      const midA = W(0, yStart, z);
+      const midB = W(0, yEnd, z);
+      return `
+        <path d="${roundedPolygonPath(quad, 1.5)}" fill="#3B6FB6" stroke="var(--iso-ink)" stroke-width="1.35" stroke-linejoin="round" />
+        ${crossLines}
+        <line x1="${midA.x}" y1="${midA.y}" x2="${midB.x}" y2="${midB.y}" stroke="#9CC3F0" stroke-width="0.85" />
+      `;
+    };
+
+    const inner = `
+      ${groundShadow(34, 15, 'lg', 0, 4)}
+      <g class="iso-float">
+        ${renderWing(-3.3, -0.75)}
+        ${isoRoundedBox({
+          cx: 0,
+          cy: -40,
+          ux: 9.1,
+          uy: 9.1,
+          h: 14,
+          top: '#F6D27A',
+          right: options.accent ?? '#E2AE45',
+          left: '#C8923A',
+          strokeWidth: 1.45,
+          r: 2,
+          bevel: '#FFF7DF',
+        })}
+        ${renderWing(0.75, 3.3)}
+        ${isoCylinder({
+          cx: 0,
+          cy: -54,
+          rx: 3.6,
+          ry: 1.8,
+          h: 6,
+          top: '#D5DCE3',
+          side: '#A7B2BE',
+          strokeWidth: 1.1,
+        })}
+        <ellipse cx="0" cy="-64" rx="7" ry="3" fill="#E9EEF3" stroke="var(--iso-ink)" stroke-width="1.25" />
+      </g>
+    `;
+    return wrapEntity('gps-satellite', inner, options);
+  },
+};
+
 export const networkAssets: AssetDefinition[] = [
   cellTowerAsset,
   carrierSlabAsset,
@@ -249,4 +325,5 @@ export const networkAssets: AssetDefinition[] = [
   networkSwitchAsset,
   firewallAsset,
   dnsServerAsset,
+  gpsSatelliteAsset,
 ];
