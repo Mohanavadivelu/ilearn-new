@@ -40,12 +40,18 @@ export const statusBadgeAsset: AssetDefinition = {
   name: 'Status Badge',
   category: 'annotations',
   description:
-    'Compact circular link badge (variants: default icon, closed green lock, pq violet shield, broken red slashed lock).',
-  tags: ['badge', 'status', 'check', 'alert', 'lock', 'pq', 'broken', 'annotation'],
+    'Compact circular link/entity badge (variants: default icon, closed, open, pq, broken, pwned).',
+  tags: ['badge', 'status', 'check', 'alert', 'lock', 'pq', 'broken', 'pwned', 'skull', 'annotation'],
   bounds: { x: -16, y: -16, width: 32, height: 32 },
   defaultOptions: { icon: 'check', variant: 'default' },
   render(options = {}) {
-    const variant = (options.variant ?? 'default') as 'default' | 'closed' | 'pq' | 'broken';
+    const variant = (options.variant ?? 'default') as
+      | 'default'
+      | 'closed'
+      | 'open'
+      | 'pq'
+      | 'broken'
+      | 'pwned';
     let bg = 'var(--iso-pill-bg)';
     let glyph = miniIcon(options.icon ?? 'check', 0, 0, 1);
 
@@ -53,6 +59,12 @@ export const statusBadgeAsset: AssetDefinition = {
       bg = '#dcefd2';
       glyph = `<g stroke="#24521c" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none">
         <path d="M-2.6 -0.8 V-3.2 A2.6 2.6 0 0 1 2.6 -3.2 V-0.8" />
+        <rect x="-4.4" y="-0.8" width="8.8" height="6.2" rx="1.3" />
+      </g>`;
+    } else if (variant === 'open') {
+      bg = '#fbe5bd';
+      glyph = `<g stroke="#6d4a0c" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none">
+        <path d="M-2.6 -0.8 V-3.4 A2.6 2.6 0 0 1 2.4 -4.5" />
         <rect x="-4.4" y="-0.8" width="8.8" height="6.2" rx="1.3" />
       </g>`;
     } else if (variant === 'pq') {
@@ -67,6 +79,14 @@ export const statusBadgeAsset: AssetDefinition = {
         <path d="M-2.6 -0.8 V-3.2 A2.6 2.6 0 0 1 2.2 -4.4" />
         <rect x="-4.4" y="-0.8" width="8.8" height="6.2" rx="1.3" />
         <path d="M-5.8 6.4 L5.8 -6.4" stroke-width="1.95" />
+      </g>`;
+    } else if (variant === 'pwned') {
+      bg = '#E5484D';
+      glyph = `<g>
+        <path d="M-5.2 -1 A5.2 5.2 0 1 1 5.2 -1 Q5.2 1.8 3.2 2.9 V5 H-3.2 V2.9 Q-5.2 1.8 -5.2 -1 Z" fill="#FFFFFF" />
+        <circle cx="-2.1" cy="-1.2" r="1.45" fill="#E5484D" />
+        <circle cx="2.1" cy="-1.2" r="1.45" fill="#E5484D" />
+        <path d="M-1.4 3.7 V5 M0 3.7 V5 M1.4 3.7 V5" stroke="#E5484D" stroke-width="0.75" />
       </g>`;
     }
 

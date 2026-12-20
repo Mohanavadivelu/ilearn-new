@@ -336,6 +336,33 @@ export const faultyUpdatePacketAsset: AssetDefinition = {
   },
 };
 
+export const documentPacketAsset: AssetDefinition = {
+  id: 'packet-document',
+  name: 'Document / Metadata Packet',
+  category: 'packets',
+  description:
+    'Folded-corner document sheet representing metadata, logs, or file payloads (variants: normal, corrupt).',
+  tags: ['document', 'metadata', 'file', 'log', 'payload', 'packet', 'e2ee'],
+  bounds: { x: -14, y: -16, width: 28, height: 32 },
+  defaultOptions: { variant: 'normal' },
+  render(options = {}) {
+    const isCorrupt = options.variant === 'corrupt';
+    const fill = isCorrupt ? '#FDE3DF' : '#FFFFFF';
+    const stroke = isCorrupt ? '#B3261E' : '#2B2620';
+    const lineColor = isCorrupt ? '#E5484D' : '#7A7268';
+    const dot = isCorrupt ? '<circle cx="1.6" cy="4" r="1.8" fill="#B3261E" />' : '';
+    const inner = `
+      <g transform="scale(1.3)">
+        <path d="M-5.5 -7.5 H2.5 L5.5 -4.5 V7.5 H-5.5 Z" fill="${fill}" stroke="${stroke}" stroke-width="1.25" stroke-linejoin="round" />
+        <path d="M2.5 -7.5 V-4.5 H5.5" fill="none" stroke="${stroke}" stroke-width="1" stroke-linejoin="round" />
+        <path d="M-3.4 -2.8 H3.4 M-3.4 0.2 H3.4 M-3.4 3.2 H1.4" stroke="${lineColor}" stroke-width="1" stroke-linecap="round" />
+        ${dot}
+      </g>
+    `;
+    return wrapEntity('packet-document', inner, options);
+  },
+};
+
 export const packetAssets: AssetDefinition[] = [
   envelopePlainAsset,
   envelopeEncryptedAsset,
@@ -345,4 +372,5 @@ export const packetAssets: AssetDefinition[] = [
   padlockAsset,
   malwarePacketAsset,
   faultyUpdatePacketAsset,
+  documentPacketAsset,
 ];

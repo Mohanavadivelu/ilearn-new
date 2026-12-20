@@ -363,6 +363,10 @@ export function miniIcon(
       <circle cx="-1.9" cy="0.4" r="0.9" fill="var(--iso-ink)" />
       <circle cx="1.9" cy="0.4" r="0.9" fill="var(--iso-ink)" />`,
     bitcoin: `<path d="M-2.2 -5 V5 M0.4 -5 V5 M-3.2 -3.4 H1 C2.6 -3.4 2.6 -0.2 1 -0.2 H-2.2 M-2.2 -0.2 H1.4 C3.1 -0.2 3.1 3.4 1.4 3.4 H-3.2" fill="none" stroke="var(--iso-ink)" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" />`,
+    message: `<path d="M-4.8 -3.6 H4.8 A1.2 1.2 0 0 1 6 -2.4 V2.2 A1.2 1.2 0 0 1 4.8 3.4 H-1.4 L-4.8 5.6 V3.4 H-4.8 A1.2 1.2 0 0 1 -6 2.2 V-2.4 A1.2 1.2 0 0 1 -4.8 -3.6 Z" fill="none" stroke="var(--iso-ink)" stroke-width="1.35" stroke-linejoin="round" />`,
+    skull: `<path d="M-3.8 -0.8 A3.8 3.8 0 1 1 3.8 -0.8 Q3.8 1.5 2.4 2.2 V4.2 H-2.4 V2.2 Q-3.8 1.5 -3.8 -0.8 Z" fill="none" stroke="var(--iso-ink)" stroke-width="1.35" stroke-linejoin="round" />
+      <circle cx="-1.5" cy="-0.8" r="0.85" fill="var(--iso-ink)" />
+      <circle cx="1.5" cy="-0.8" r="0.85" fill="var(--iso-ink)" />`,
   };
 
   return `<g transform="translate(${round(cx)} ${round(cy)}) scale(${scale})">${icons[name]}</g>`;

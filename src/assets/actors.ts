@@ -88,26 +88,134 @@ export const smartphoneAsset: AssetDefinition = {
   id: 'smartphone',
   name: 'Smartphone',
   category: 'actors',
-  description: 'Isometric mobile device with active display and signal indicator.',
-  tags: ['phone', 'mobile', 'endpoint', 'client', 'ios', 'android'],
-  bounds: { x: -30, y: -56, width: 60, height: 70 },
+  description:
+    'True 3D isometric smartphone on a stone stand with skewed screen UI (variants: chat, code, sms, push, match, wallet, passkey, alert, call, attach).',
+  tags: ['phone', 'smartphone', 'mobile', 'chat', 'e2ee', 'mfa', 'passkey', 'endpoint', 'client'],
+  bounds: { x: -38, y: -84, width: 76, height: 108 },
+  defaultOptions: { variant: 'chat', label: 'See you at 8?' },
   render(options = {}) {
-    const accent = options.accent ?? 'var(--iso-teal)';
+    const variant = (options.variant ?? 'chat') as
+      | 'chat'
+      | 'code'
+      | 'sms'
+      | 'push'
+      | 'match'
+      | 'wallet'
+      | 'passkey'
+      | 'alert'
+      | 'call'
+      | 'attach';
+    const text = options.label ?? (variant === 'chat' ? 'See you at 8?' : variant === 'code' ? '482 910' : variant === 'sms' ? '739 204' : variant === 'match' ? '42' : variant === 'push' ? 'New login' : variant === 'wallet' ? '•••• 4242' : variant === 'passkey' ? 'Verified' : variant === 'call' ? 'Bank support' : variant === 'attach' ? 'invite.pdf' : 'Alert');
+    const accent = options.accent ?? '#3B6FB6';
+
+    let screenContent = '';
+    if (variant === 'chat') {
+      screenContent = `
+        <text x="6.5" y="16.5" font-size="4" font-weight="700" style="fill:#8A8278">Chat</text>
+        <rect x="4.8" y="20.5" width="28.2" height="9.2" rx="3" fill="#E9E3D8" />
+        <text x="7.2" y="26.4" font-size="3.2" font-weight="600" style="fill:#3D3935">${escapeXml(text)}</text>
+        <rect x="11.8" y="33" width="21.2" height="9" rx="3" fill="#CBBAE6" />
+        <circle cx="23.8" cy="37.5" r="1.05" fill="#6E45D8" />
+        <circle cx="27.2" cy="37.5" r="1.05" fill="#6E45D8" />
+        <circle cx="30.6" cy="37.5" r="1.05" fill="#6E45D8" />
+      `;
+    } else if (variant === 'code') {
+      screenContent = `
+        <text x="19" y="20" text-anchor="middle" font-size="3.9" font-weight="700" style="fill:#8A8278">Authenticator</text>
+        <text x="19" y="33" text-anchor="middle" font-size="7.2" font-weight="800" style="fill:#2F6FB6">${escapeXml(text)}</text>
+        <rect x="7" y="39" width="24" height="2.4" rx="1.2" fill="#E3DCCF" />
+        <rect x="7" y="39" width="14.4" height="2.4" rx="1.2" fill="#2F6FB6" />
+      `;
+    } else if (variant === 'sms') {
+      screenContent = `
+        <text x="7" y="17" font-size="4" font-weight="700" style="fill:#8A8278">Messages</text>
+        <rect x="6" y="21" width="26" height="18" rx="4" fill="#E9E3D8" />
+        <text x="9" y="28" font-size="3.6" font-weight="600" style="fill:#3D3935">Your code is</text>
+        <text x="9" y="35.6" font-size="5.6" font-weight="800" style="fill:#3D3935">${escapeXml(text)}</text>
+      `;
+    } else if (variant === 'push') {
+      screenContent = `
+        <text x="19" y="20" text-anchor="middle" font-size="5" font-weight="800" style="fill:#3D3935">Sign in?</text>
+        <text x="19" y="28" text-anchor="middle" font-size="3.6" font-weight="600" style="fill:#6E675D">${escapeXml(text)}</text>
+        <rect x="5" y="40" width="12.5" height="9" rx="2.4" fill="#F6C4BE" stroke="#C9372C" stroke-width="0.7" />
+        <text x="11.25" y="45.8" text-anchor="middle" font-size="3.4" font-weight="700" style="fill:#B3261E">Deny</text>
+        <rect x="20.5" y="40" width="12.5" height="9" rx="2.4" fill="#BDE8C9" stroke="#2F7D4F" stroke-width="0.7" />
+        <text x="26.75" y="45.8" text-anchor="middle" font-size="3.2" font-weight="700" style="fill:#2F7D4F">Approve</text>
+      `;
+    } else if (variant === 'match') {
+      screenContent = `
+        <text x="19" y="20" text-anchor="middle" font-size="5" font-weight="800" style="fill:#3D3935">Sign in?</text>
+        <text x="19" y="27.5" text-anchor="middle" font-size="3.1" font-weight="600" style="fill:#6E675D">enter number</text>
+        <rect x="10" y="32" width="18" height="11" rx="2" fill="#FFFFFF" stroke="#2F6FB6" stroke-width="0.9" />
+        <text x="19" y="40" text-anchor="middle" font-size="6.4" font-weight="800" style="fill:#2F6FB6">${escapeXml(text)}</text>
+      `;
+    } else if (variant === 'wallet') {
+      screenContent = `
+        <text x="7" y="16.5" font-size="4" font-weight="700" style="fill:#8A8278">Wallet</text>
+        <rect x="5" y="20" width="28" height="17" rx="2.4" fill="${accent}" />
+        <rect x="8" y="24" width="5" height="4" rx="0.8" fill="#E2AE45" />
+        <text x="8" y="34" font-size="3.4" font-weight="800" style="fill:#FFFFFF">${escapeXml(text)}</text>
+        <path d="M16.5 43.2 A3.6 3.6 0 0 1 16.5 48.8 M19 41.5 A5.6 5.6 0 0 1 19 50.5 M21.6 40 A7.5 7.5 0 0 1 21.6 52" fill="none" stroke="#2F6FB6" stroke-width="1.3" stroke-linecap="round" />
+      `;
+    } else if (variant === 'passkey') {
+      screenContent = `
+        <circle cx="19" cy="27" r="10" fill="#DDF3E4" stroke="#2F7D4F" stroke-width="0.9" />
+        <path d="M15 27.5 L17.8 30.3 L23.5 24" fill="none" stroke="#2F7D4F" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" />
+        <text x="19" y="45" text-anchor="middle" font-size="3.8" font-weight="700" style="fill:#3D3935">${escapeXml(text)}</text>
+      `;
+    } else if (variant === 'alert') {
+      screenContent = `
+        <circle cx="19" cy="27" r="10" fill="#FDE3DF" stroke="#B3261E" stroke-width="0.9" />
+        <line x1="19" y1="22.5" x2="19" y2="28" stroke="#B3261E" stroke-width="1.9" stroke-linecap="round" />
+        <circle cx="19" cy="31.2" r="1.2" fill="#B3261E" />
+        <text x="19" y="45" text-anchor="middle" font-size="3.8" font-weight="700" style="fill:#3D3935">${escapeXml(text)}</text>
+      `;
+    } else if (variant === 'call') {
+      screenContent = `
+        <circle cx="19" cy="21" r="7.5" fill="#DCE8F7" stroke="#2F6FB6" stroke-width="0.9" />
+        <circle cx="19" cy="19.3" r="2.2" fill="#2F6FB6" />
+        <path d="M15.2 25.2 C15.2 22.5 22.8 22.5 22.8 25.2" fill="#2F6FB6" />
+        <text x="19" y="34" text-anchor="middle" font-size="3.8" font-weight="800" style="fill:#3D3935">${escapeXml(text)}</text>
+        <text x="19" y="39.5" text-anchor="middle" font-size="3.2" font-weight="600" style="fill:#8A8278">calling...</text>
+        <circle cx="11" cy="49" r="3.8" fill="#E5484D" />
+        <circle cx="27" cy="49" r="3.8" fill="#2FBF71" />
+      `;
+    } else {
+      // attach
+      screenContent = `
+        <text x="7" y="17" font-size="4" font-weight="700" style="fill:#8A8278">Messages</text>
+        <rect x="6" y="21" width="26" height="21" rx="4" fill="#E9E3D8" />
+        <path d="M15.5 24 H20.2 L22.5 26.3 V33 H15.5 Z" fill="#FFFFFF" stroke="#3D3935" stroke-width="1" stroke-linejoin="round" />
+        <text x="19" y="39" text-anchor="middle" font-size="3.4" font-weight="800" style="fill:#3D3935">${escapeXml(text)}</text>
+        <text x="19" y="49" text-anchor="middle" font-size="3.4" font-weight="600" style="fill:#8A8278">unopened</text>
+      `;
+    }
+
     const inner = `
-      ${groundShadow(20, 10, 'md', 0, 5)}
-      ${isoBox({ cx: 0, cy: 2, ux: 12, uy: 18, h: 4, top: 'var(--iso-dark-top)', left: 'var(--iso-dark-left)', right: 'var(--iso-dark-right)' })}
-      <!-- Upright phone body -->
-      <g transform="translate(0, -4)">
-        <rect x="-12" y="-42" width="24" height="40" rx="4.2" fill="var(--iso-dark-top)" class="iso-ink" />
-        <rect x="-9.5" y="-37" width="19" height="30" rx="1.6" fill="var(--iso-surface)" class="iso-ink-thin" />
-        <!-- UI bars -->
-        <rect x="-6.5" y="-33" width="13" height="5" rx="1.2" fill="${accent}" opacity="0.85" />
-        <line x1="-6.5" y1="-24" x2="5.5" y2="-24" stroke="var(--iso-ink-soft)" stroke-width="1.6" stroke-linecap="round" />
-        <line x1="-6.5" y1="-19.5" x2="3" y2="-19.5" stroke="var(--iso-muted)" stroke-width="1.6" stroke-linecap="round" />
-        <line x1="-6.5" y1="-15" x2="6" y2="-15" stroke="var(--iso-muted)" stroke-width="1.6" stroke-linecap="round" />
-        <!-- Speaker & home bar -->
-        <line x1="-3.5" y1="-39.5" x2="3.5" y2="-39.5" stroke="var(--iso-muted)" stroke-width="1.3" stroke-linecap="round" />
-        <circle cx="0" cy="-4.5" r="1.2" fill="var(--iso-muted)" />
+      ${groundShadow(34, 17, 'md', 0, 5)}
+      <!-- Rounded warm stone dock stand -->
+      ${isoRoundedBox({
+        cx: 0,
+        cy: 0,
+        ux: 8.4,
+        uy: 14.8,
+        h: 4,
+        top: '#E9E3D8',
+        right: '#CFC7B9',
+        left: '#B8AFA0',
+        strokeWidth: 1.35,
+        r: 2,
+      })}
+      <!-- Dark rounded isometric phone chassis -->
+      <path d="M-21.38,-54.69 Q-21.38,-59.69 -16.91,-61.93 L12.15,-76.45 Q16.62,-78.69 19,-77.5 L19,-77.5 Q21.38,-76.31 21.38,-71.31 L21.38,-17.31 Q21.38,-12.31 16.91,-10.07 L-12.15,4.45 Q-16.62,6.69 -19,5.5 L-19,5.5 Q-21.38,4.31 -21.38,-0.69 Z" fill="#1D222B" />
+      <path d="M-19,-58.5 Q-21.38,-59.69 -16.91,-61.93 L12.15,-76.45 Q16.62,-78.69 19,-77.5 L19,-77.5 Q21.38,-76.31 16.91,-74.07 L-12.15,-59.55 Q-16.62,-57.31 -19,-58.5 Z" fill="#4A5263" />
+      <path d="M-16.62,-52.31 Q-16.62,-57.31 -12.15,-59.55 L16.91,-74.07 Q21.38,-76.31 21.38,-71.31 L21.38,-17.31 Q21.38,-12.31 16.91,-10.07 L-12.15,4.45 Q-16.62,6.69 -16.62,1.69 Z" fill="#2E3440" stroke="var(--iso-ink)" stroke-width="1.05" stroke-linejoin="round" />
+      <path d="M-21.38,-54.69 Q-21.38,-59.69 -16.91,-61.93 L12.15,-76.45 Q16.62,-78.69 19,-77.5 L19,-77.5 Q21.38,-76.31 21.38,-71.31 L21.38,-17.31 Q21.38,-12.31 16.91,-10.07 L-12.15,4.45 Q-16.62,6.69 -19,5.5 L-19,5.5 Q-21.38,4.31 -21.38,-0.69 Z" fill="none" stroke="var(--iso-ink)" stroke-width="1.5" stroke-linejoin="round" />
+      <!-- Skewed isometric display screen & speaker notch -->
+      <g transform="matrix(1 -0.5 0 1 -16.62 -57.31)">
+        <rect x="2.6" y="5" width="32.8" height="54" rx="3" fill="#FFFDF6" />
+        <rect x="14" y="2" width="10" height="1.6" rx="0.8" fill="#4A5263" />
+        ${screenContent}
       </g>
     `;
     return wrapEntity('smartphone', inner, options);
@@ -220,7 +328,7 @@ export const cardTerminalAsset: AssetDefinition = {
     }
 
     const screenText = options.label
-      ? `<text x="18.2" y="12.4" text-anchor="middle" font-size="${options.label.length > 8 ? '4.4' : '5.6'}" font-weight="800" fill="${textFg}">${escapeXml(options.label)}</text>`
+      ? `<text x="18.2" y="12.4" text-anchor="middle" font-size="${options.label.length > 8 ? '4.4' : '5.6'}" font-weight="800" style="fill:${textFg}">${escapeXml(options.label)}</text>`
       : '';
 
     const skimmerCapPt = W(0.92, -1.42, 54);

@@ -12,7 +12,7 @@ import {
   type StageConfig,
 } from '../src';
 
-type ScenarioKey = 'morning' | 'tls' | 'mitm' | 'padlock' | 'world';
+type ScenarioKey = 'morning' | 'tls' | 'mitm' | 'padlock' | 'world' | 'e2e';
 
 const SCENARIOS: Record<ScenarioKey, { title: string; config: StageConfig }> = {
   morning: {
@@ -322,6 +322,66 @@ const SCENARIOS: Record<ScenarioKey, { title: string; config: StageConfig }> = {
           dwell: 0.2,
           bounce: true,
           scale: 1.1,
+        },
+      ],
+    },
+  },
+  e2e: {
+    title: 'E2E Encryption',
+    config: {
+      viewBox: '-360 -168 720 336',
+      entities: [
+        {
+          id: 'aph',
+          assetId: 'smartphone',
+          pos: [-235, 62],
+          options: { variant: 'chat', label: 'See you at 8?' },
+          pill: { text: "Alice's phone", icon: 'phone', offset: [0, 36] },
+        },
+        {
+          id: 'srv',
+          assetId: 'service-block',
+          pos: [0, 56],
+          options: { variant: 'blue', label: 'Chat\nserver', icon: 'message' },
+          pill: { text: 'sees sealed envelopes', icon: 'lock', offset: [0, 48] },
+        },
+        {
+          id: 'bph',
+          assetId: 'smartphone',
+          pos: [235, 62],
+          options: { variant: 'chat', label: 'Yes, at 8' },
+          pill: { text: "Bob's phone", icon: 'phone', offset: [0, 36] },
+        },
+        {
+          id: 'eve',
+          assetId: 'attacker',
+          pos: [0, -82],
+          pill: { text: 'metadata only', icon: 'alert', offset: [88, -36] },
+        },
+      ],
+      links: [
+        { id: 'e-up', from: 'aph', to: 'srv', trimStart: 42, trimEnd: 62, style: 'accent' },
+        { id: 'e-down', from: 'srv', to: 'bph', trimStart: 62, trimEnd: 42, style: 'accent' },
+        { id: 'e-peek', from: 'srv', to: 'eve', trimStart: 38, trimEnd: 24, style: 'dashed' },
+      ],
+      flows: [
+        {
+          route: ['e-up', 'e-down'],
+          packetAsset: 'envelope-encrypted',
+          returnAsset: 'envelope-encrypted',
+          speed: 112,
+          dwell: 0.16,
+          bounce: true,
+          scale: 1.15,
+        },
+        {
+          route: ['e-peek'],
+          packetAsset: 'packet-document',
+          speed: 75,
+          dwell: 0.45,
+          bounce: false,
+          delay: 0.5,
+          scale: 1.05,
         },
       ],
     },

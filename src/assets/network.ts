@@ -6,6 +6,7 @@ import {
   isoCylinder,
   isoRoundedBox,
   isoSlab,
+  miniIcon,
   roundedPolygonPath,
   wrapEntity,
 } from '../core/primitives';
@@ -318,9 +319,74 @@ export const gpsSatelliteAsset: AssetDefinition = {
   },
 };
 
+export const serviceBlockAsset: AssetDefinition = {
+  id: 'service-block',
+  name: 'Service Block',
+  category: 'network',
+  description:
+    'Themed rounded isometric service slab with top glyph and 1-2 line label (variants: blue, red, green, orange, purple, yellow, slab).',
+  tags: ['service', 'server', 'chat', 'block', 'slab', 'relay', 'api', 'backend', 'e2ee'],
+  bounds: { x: -64, y: -56, width: 128, height: 98 },
+  defaultOptions: { variant: 'blue', label: 'Chat\nserver', icon: 'message' },
+  render(options = {}) {
+    const variant = (options.variant ?? 'blue') as
+      | 'blue'
+      | 'red'
+      | 'green'
+      | 'orange'
+      | 'purple'
+      | 'yellow'
+      | 'slab';
+
+    const themes: Record<typeof variant, { top: string; side: string }> = {
+      blue: { top: '#d6e6f7', side: '#b2cbe9' },
+      red: { top: '#fcdfd9', side: '#f3b7ae' },
+      green: { top: '#d9eecc', side: '#badca8' },
+      orange: { top: '#fdddb9', side: '#f6bd8b' },
+      purple: { top: '#e7ddf5', side: '#ccb9ea' },
+      yellow: { top: '#fbf0c8', side: '#edd998' },
+      slab: { top: 'var(--iso-slab-top)', side: 'var(--iso-slab-right)' },
+    };
+    const palette = themes[variant] ?? themes.blue;
+    const topFill = options.accent ?? palette.top;
+    const lines = (options.label ?? 'Chat\nserver').split('\n').slice(0, 2);
+    const iconName = options.icon ?? 'message';
+
+    const inkStyle = variant === 'slab' ? '' : ' style="--iso-ink:#211e1b"';
+    const textFillStyle = variant === 'slab' ? '' : ' style="fill:#211e1b"';
+    const textMarkup =
+      lines.length === 1
+        ? `<text x="0" y="-4" text-anchor="middle" font-size="11.5" font-weight="800"${textFillStyle}>${escapeXml(lines[0])}</text>`
+        : `<text x="0" y="-8" text-anchor="middle" font-size="11" font-weight="800"${textFillStyle}>${escapeXml(lines[0])}</text>
+           <text x="0" y="4.5" text-anchor="middle" font-size="11" font-weight="800"${textFillStyle}>${escapeXml(lines[1])}</text>`;
+
+    const inner = `
+      ${groundShadow(52, 26, 'lg', 0, 12)}
+      ${isoSlab({
+        cx: 0,
+        cy: 6,
+        rx: 56,
+        ry: 29,
+        h: 20,
+        top: topFill,
+        side: palette.side,
+        strokeWidth: 1.9,
+      })}
+      <!-- Subtle top specular sheen & front bevel -->
+      <ellipse cx="0" cy="-19" rx="34" ry="13" fill="#FFFFFF" opacity="0.22" filter="url(#iso-blur-sm)" />
+      <g${inkStyle}>
+        ${miniIcon(iconName, 0, -25, 1.15)}
+        ${textMarkup}
+      </g>
+    `;
+    return wrapEntity('service-block', inner, options);
+  },
+};
+
 export const networkAssets: AssetDefinition[] = [
   cellTowerAsset,
   carrierSlabAsset,
+  serviceBlockAsset,
   wifiRouterAsset,
   networkSwitchAsset,
   firewallAsset,

@@ -37,7 +37,9 @@ export interface AssetRenderOptions {
     | 'zap'
     | 'atom'
     | 'bot'
-    | 'bitcoin';
+    | 'bitcoin'
+    | 'message'
+    | 'skull';
   /** Toggle CSS animations (default: true) */
   animated?: boolean;
   /** Optional asset-specific visual variant (e.g. padlock: 'closed' | 'open' | 'broken' | 'pq') */
